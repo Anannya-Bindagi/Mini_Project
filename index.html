@@ -1,876 +1,1094 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VeloRent | Vehicle Rental System</title>
-    <link rel="stylesheet" href="/static/css/style.css">
-    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <title>Transaction-Based Ledger and Balance System</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
-<div class="app">
 
-    <!-- SIDEBAR -->
+<div class="app-container">
+
+    <!-- =====================================================
+         SIDEBAR
+    ====================================================== -->
+
     <aside class="sidebar">
-        <div class="brand">
-            <div class="brand-icon">V</div>
-            <div>
-                <h2>VeloRent</h2>
-                <span>Vehicle Rental System</span>
-            </div>
+
+        <div class="sidebar-brand">
+            <h4>
+                <i class="bi bi-car-front-fill"></i>
+                Vehicle Ledger
+            </h4>
+            <small>Transaction Management System</small>
         </div>
 
-        <p class="menu-label">MAIN MENU</p>
+        <nav class="sidebar-nav">
 
-        <nav>
             <a href="#" class="nav-link active" data-page="dashboard">
-                <i data-lucide="layout-dashboard"></i> Dashboard
+                <i class="bi bi-grid"></i>
+                Dashboard
             </a>
+
             <a href="#" class="nav-link" data-page="vehicles">
-                <i data-lucide="car-front"></i> Vehicles
+                <i class="bi bi-car-front"></i>
+                Vehicles
             </a>
+
             <a href="#" class="nav-link" data-page="customers">
-                <i data-lucide="users"></i> Customers
+                <i class="bi bi-people"></i>
+                Customers
             </a>
+
             <a href="#" class="nav-link" data-page="rentals">
-                <i data-lucide="clipboard-list"></i> Rentals
+                <i class="bi bi-box-arrow-up-right"></i>
+                Rentals
             </a>
+
             <a href="#" class="nav-link" data-page="returns">
-                <i data-lucide="rotate-ccw"></i> Returns
+                <i class="bi bi-box-arrow-in-down-left"></i>
+                Returns
             </a>
+
             <a href="#" class="nav-link" data-page="availability">
-                <i data-lucide="calendar-check"></i> Availability
+                <i class="bi bi-check2-circle"></i>
+                Vehicle Availability
             </a>
+
             <a href="#" class="nav-link" data-page="ledger">
-                <i data-lucide="wallet"></i> Transaction Ledger
+                <i class="bi bi-journal-text"></i>
+                Transaction Ledger
             </a>
+
             <a href="#" class="nav-link" data-page="reports">
-                <i data-lucide="chart-column"></i> Reports
+                <i class="bi bi-bar-chart"></i>
+                Reports
             </a>
+
         </nav>
 
-        <div class="sidebar-bottom">
-            <div class="admin-profile">
-                <div>
-                    <strong>Administrator</strong>
-                    <span>System Manager</span>
-                </div>
-            </div>
+        <div class="sidebar-footer">
+            <small>Transaction-Based Ledger System</small>
         </div>
+
     </aside>
 
-    <!-- MAIN CONTENT -->
+
+    <!-- =====================================================
+         MAIN CONTENT
+    ====================================================== -->
+
     <main class="main-content">
 
-        <header class="topbar">
+        <!-- HEADER -->
+
+        <header class="top-header">
+
             <div>
-                <p class="breadcrumb">
-                    VeloRent / <span id="breadcrumb">Dashboard</span>
-                </p>
-                <h1 id="page-heading">Dashboard Overview</h1>
+                <div id="breadcrumb" class="breadcrumb-text">
+                    Dashboard
+                </div>
+
+                <h3 id="page-heading">
+                    Dashboard
+                </h3>
             </div>
-            <div class="topbar-right">
+
+            <div class="header-date">
+                <i class="bi bi-calendar3"></i>
                 <span id="today-date"></span>
             </div>
+
         </header>
 
-        <!-- DASHBOARD -->
-        <section class="page active" id="dashboard">
 
-            <div class="hero-banner">
-                <div class="hero-content">
-                    <span class="hero-tag">FLEET MANAGEMENT</span>
-                    <h2>Manage your fleet<br>with confidence.</h2>
-                    <p>Monitor vehicles, customers and rental activity from one place.</p>
-                    <button class="hero-button" onclick="navigate('vehicles')">
-                        Explore Vehicles
-                    </button>
-                </div>
-                <div class="hero-image"></div>
+        <!-- =================================================
+             DASHBOARD
+        ================================================== -->
+
+        <section id="dashboard" class="page-section active">
+
+            <div class="page-intro">
+                <h4>System Overview</h4>
+                <p>
+                    View vehicle availability, customer information
+                    and transaction summaries.
+                </p>
             </div>
 
-            <div class="section-heading">
-                <div>
-                    <h2>Business Overview</h2>
-                    <p>Current fleet performance at a glance</p>
-                </div>
-            </div>
+
+            <!-- SUMMARY CARDS -->
 
             <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-top">
-                        <span>Total Vehicles</span>
-                        <i data-lucide="car-front"></i>
-                    </div>
-                    <h2 id="total-vehicles">0</h2>
-                    <p>Registered vehicles</p>
-                </div>
 
                 <div class="stat-card">
-                    <div class="stat-top">
-                        <span>Total Customers</span>
-                        <i data-lucide="users"></i>
+                    <div class="stat-icon">
+                        <i class="bi bi-car-front"></i>
                     </div>
-                    <h2 id="total-customers">0</h2>
-                    <p>Registered customers</p>
+
+                    <div>
+                        <p>Total Vehicles</p>
+                        <h3 id="total-vehicles">0</h3>
+                    </div>
                 </div>
+
 
                 <div class="stat-card">
-                    <div class="stat-top">
-                        <span>Active Rentals</span>
-                        <i data-lucide="key-round"></i>
+                    <div class="stat-icon">
+                        <i class="bi bi-check-circle"></i>
                     </div>
-                    <h2 id="active-rentals">0</h2>
-                    <p>Currently rented vehicles</p>
+
+                    <div>
+                        <p>Available Vehicles</p>
+                        <h3 id="available-vehicles">0</h3>
+                    </div>
                 </div>
+
 
                 <div class="stat-card">
-                    <div class="stat-top">
-                        <span>Available Vehicles</span>
-                        <i data-lucide="check-circle"></i>
+                    <div class="stat-icon">
+                        <i class="bi bi-key"></i>
                     </div>
-                    <h2 id="available-vehicles">0</h2>
-                    <p>Ready for rental</p>
-                </div>
-            </div>
 
-            <div class="section-heading">
-                <div>
-                    <h2>Featured Vehicles</h2>
-                    <p>Explore our vehicle collection</p>
-                </div>
-                <button class="secondary-btn" onclick="navigate('vehicles')">
-                    View All
-                </button>
-            </div>
-
-            <div class="featured-grid">
-                <div class="featured-card">
-                    <img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=700"
-                         alt="Premium car">
-                    <div class="featured-info">
-                        <h3>Premium Cars</h3>
-                        <p>Comfortable journeys with style</p>
+                    <div>
+                        <p>Active Rentals</p>
+                        <h3 id="active-rentals">0</h3>
                     </div>
                 </div>
 
-                <div class="featured-card">
-                    <img src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=700"
-                         alt="Motorcycle">
-                    <div class="featured-info">
-                        <h3>Motorcycles</h3>
-                        <p>Enjoy every ride</p>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="bi bi-people"></i>
+                    </div>
+
+                    <div>
+                        <p>Total Customers</p>
+                        <h3 id="total-customers">0</h3>
                     </div>
                 </div>
 
-                <div class="featured-card">
-                    <img src="https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=700"
-                         alt="SUV">
-                    <div class="featured-info">
-                        <h3>SUV Collection</h3>
-                        <p>Space and convenience</p>
+            </div>
+
+
+            <!-- RECENT TRANSACTIONS -->
+
+            <div class="content-panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h5>Recent Transactions</h5>
+                        <p>Latest rental and return records</p>
                     </div>
-                </div>
-            </div>
 
-            <div class="section-heading">
-                <div>
-                    <h2>Recent Transactions</h2>
-                    <p>Latest rental and return activity</p>
+                    <button class="btn btn-outline-primary btn-sm"
+                            type="button"
+                            onclick="document.querySelector('[data-page=ledger]').click()">
+                        View Ledger
+                    </button>
                 </div>
-                <button class="secondary-btn" onclick="navigate('ledger')">
-                    View Ledger
-                </button>
-            </div>
 
-            <div class="panel">
-                <div class="table-wrapper">
+
+                <div class="table-responsive">
+
                     <table class="table">
+
                         <thead>
                             <tr>
                                 <th>Transaction ID</th>
-                                <th>Vehicle</th>
-                                <th>Type</th>
-                                <th>Date</th>
+                                <th>Vehicle ID</th>
+                                <th>Customer ID</th>
+                                <th>Transaction Type</th>
+                                <th>Transaction Date</th>
                             </tr>
                         </thead>
-                        <tbody id="recent-transactions"></tbody>
+
+                        <tbody id="recent-transactions">
+                            <tr>
+                                <td colspan="5" class="text-center">
+                                    Loading transactions...
+                                </td>
+                            </tr>
+                        </tbody>
+
                     </table>
+
                 </div>
+
             </div>
+
         </section>
 
-        <!-- VEHICLES -->
-        
-<section class="page" id="vehicles">
 
-    <div class="page-intro">
-        <div>
-            <span class="module-label">FLEET OPERATIONS</span>
-            <h2>Vehicle Management</h2>
-            <p>Monitor, register and manage your complete vehicle fleet.</p>
-        </div>
+        <!-- =================================================
+             VEHICLE MANAGEMENT
+        ================================================== -->
 
-        <button class="primary-btn" onclick="openForm('vehicle-form')">
-            <i data-lucide="plus-circle"></i>
-            Add New Vehicle
-        </button>
-    </div>
-
-    <!-- Fleet overview -->
-    <div class="section-heading">
-        <div>
-            <h2>Fleet Overview</h2>
-            <p>Real-time summary of your registered vehicles.</p>
-        </div>
-        <span class="live-indicator">Fleet Statistics</span>
-    </div>
-
-    <div class="stats-grid">
-
-        <div class="stat-card vehicle-stat total-vehicle-card">
-            <div class="stat-top">
-                <span>Total Vehicles</span>
-                <div class="vehicle-stat-icon">
-                    <i data-lucide="car-front"></i>
-                </div>
-            </div>
-            <h2 id="vehicle-total">0</h2>
-            <p>Registered in fleet</p>
-        </div>
-
-        <div class="stat-card vehicle-stat available-vehicle-card">
-            <div class="stat-top">
-                <span>Available Vehicles</span>
-                <div class="vehicle-stat-icon">
-                    <i data-lucide="check-circle"></i>
-                </div>
-            </div>
-            <h2 id="vehicle-available">0</h2>
-            <p>Ready for rental</p>
-        </div>
-
-        <div class="stat-card vehicle-stat rented-vehicle-card">
-            <div class="stat-top">
-                <span>Currently Rented</span>
-                <div class="vehicle-stat-icon">
-                    <i data-lucide="key-round"></i>
-                </div>
-            </div>
-            <h2 id="vehicle-rented">0</h2>
-            <p>Currently on rental</p>
-        </div>
-
-    </div>
-
-    <!-- Add vehicle form -->
-    <div id="vehicle-form" class="form-panel vehicle-registration-panel hidden">
-
-        <div class="registration-heading">
-            <div class="registration-icon">
-                <i data-lucide="car-front"></i>
-            </div>
-            <div>
-                <h3>Register New Vehicle</h3>
-                <p>Add a new vehicle to your rental fleet.</p>
-            </div>
-        </div>
-
-        <form id="add-vehicle-form">
-
-            <div class="form-grid">
-
-                <div class="vehicle-input-group">
-                    <label>Vehicle Name / Model</label>
-                    <input type="text" name="name"
-                           placeholder="Example: Hyundai Creta" required>
-                </div>
-
-                <div class="vehicle-input-group">
-                    <label>Registration Number</label>
-                    <input type="text" name="registration"
-                           placeholder="Example: KA25AB1234"
-                           style="text-transform:uppercase" required>
-                </div>
-
-            </div>
-
-            <div class="form-actions">
-                <button type="submit" class="primary-btn">
-                    <i data-lucide="save"></i>
-                    Save Vehicle
-                </button>
-
-                <button type="button" class="secondary-btn"
-                        onclick="closeForm('vehicle-form')">
-                    Cancel
-                </button>
-            </div>
-
-        </form>
-    </div>
-
-    <!-- Fleet table -->
-    <div class="section-heading vehicle-table-heading">
-        <div>
-            <h2>Registered Vehicle Fleet</h2>
-            <p>View and search all vehicles registered in your system.</p>
-        </div>
-    </div>
-
-    <div class="vehicle-table-toolbar">
-        <div class="vehicle-search-box">
-            <i data-lucide="search"></i>
-            <input type="search" id="vehicle-search"
-                   placeholder="Search by vehicle ID, model or registration...">
-        </div>
-
-        <div class="fleet-table-label">
-            <i data-lucide="database"></i>
-            Fleet Records
-        </div>
-    </div>
-
-    <div class="panel vehicle-table-panel">
-        <div class="table-wrapper">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Vehicle ID</th>
-                        <th>Vehicle Name</th>
-                        <th>Registration Number</th>
-                        <th>Category</th>
-                        <th>Year</th>
-                        <th>Availability Status</th>
-                    </tr>
-                </thead>
-
-                <tbody id="vehicle-table"></tbody>
-            </table>
-        </div>
-    </div>
-
-</section>
-
-
-        <!-- CUSTOMERS -->
-        <section class="page" id="customers">
+        <section id="vehicles" class="page-section">
 
             <div class="page-intro">
-                <div>
-                    <h2>Customer Management</h2>
-                    <p>Maintain and manage registered customer records.</p>
-                </div>
-                <button class="primary-btn" onclick="openForm('customer-form')">
-                    + Add Customer
-                </button>
+                <h4>Vehicle Management</h4>
+                <p>Add, view, search and update vehicle information.</p>
             </div>
 
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-top">
-                        <span>Total Customers</span>
-                        <i data-lucide="users"></i>
+
+            <div class="content-panel">
+
+                <div class="panel-header">
+
+                    <div>
+                        <h5>Vehicle Records</h5>
+                        <p>Manage registered vehicles</p>
                     </div>
-                    <h2 id="customer-total">0</h2>
-                    <p>Registered customers</p>
+
+                    <button class="btn btn-primary"
+                            type="button"
+                            onclick="openForm('vehicle-form')">
+                        <i class="bi bi-plus-lg"></i>
+                        Add Vehicle
+                    </button>
+
                 </div>
-            </div>
 
-            <div id="customer-form" class="form-panel hidden">
-                <h3>Register New Customer</h3>
-                <p>Enter the customer's contact information.</p>
 
-                <form id="add-customer-form">
-                    <div class="form-grid">
-                        <input type="text" name="name"
-                               placeholder="Customer Full Name" required>
+                <!-- ADD VEHICLE FORM -->
 
-                        <input type="tel" name="phone"
-                               placeholder="Phone Number" required>
-                    </div>
+                <div id="vehicle-form" class="form-panel hidden">
 
-                    <div class="form-actions">
-                        <button type="submit" class="primary-btn">
-                            Save Customer
-                        </button>
-                        <button type="button" class="secondary-btn"
-                                onclick="closeForm('customer-form')">
-                            Cancel
+                    <div class="form-panel-header">
+                        <h5>Add New Vehicle</h5>
+
+                        <button type="button"
+                                class="btn-close"
+                                onclick="closeForm('vehicle-form')">
                         </button>
                     </div>
-                </form>
-            </div>
 
-            <div class="section-heading">
-                <div>
-                    <h2>Customer Directory</h2>
-                    <p>View all registered customers.</p>
+
+                    <form id="add-vehicle-form">
+
+                        <div class="row">
+
+                            <div class="col-md-4 mb-3">
+                                <label for="registration-number"
+                                       class="form-label">
+                                    Registration Number
+                                </label>
+
+                                <input type="text"
+                                       id="registration-number"
+                                       class="form-control"
+                                       placeholder="Example: KA01AB1234"
+                                       required>
+                            </div>
+
+
+                            <div class="col-md-4 mb-3">
+                                <label for="vehicle-model"
+                                       class="form-label">
+                                    Vehicle Model
+                                </label>
+
+                                <input type="text"
+                                       id="vehicle-model"
+                                       class="form-control"
+                                       placeholder="Example: Swift"
+                                       required>
+                            </div>
+
+
+                            <div class="col-md-4 mb-3">
+                                <label for="rental-price"
+                                       class="form-label">
+                                    Rental Price
+                                </label>
+
+                                <input type="number"
+                                       id="rental-price"
+                                       class="form-control"
+                                       min="0.01"
+                                       step="0.01"
+                                       placeholder="Enter rental price"
+                                       required>
+                            </div>
+
+                        </div>
+
+
+                        <div class="form-actions">
+
+                            <button type="submit" class="btn btn-primary">
+                                Save Vehicle
+                            </button>
+
+                            <button type="button"
+                                    class="btn btn-secondary"
+                                    onclick="closeForm('vehicle-form')">
+                                Cancel
+                            </button>
+
+                        </div>
+
+                    </form>
+
                 </div>
-            </div>
 
-            <input type="search" id="customer-search" class="search-input"
-                   placeholder="Search customer ID, name or phone...">
 
-            <div class="panel">
-                <div class="table-wrapper">
+                <!-- VEHICLE SEARCH -->
+
+                <div class="search-box">
+
+                    <i class="bi bi-search"></i>
+
+                    <input type="text"
+                           id="vehicle-search"
+                           class="form-control"
+                           placeholder="Search by registration number or model">
+
+                </div>
+
+
+                <!-- VEHICLE TABLE -->
+
+                <div class="table-responsive">
+
                     <table class="table">
+
+                        <thead>
+                            <tr>
+                                <th>Vehicle ID</th>
+                                <th>Registration Number</th>
+                                <th>Model</th>
+                                <th>Rental Price</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="vehicle-table">
+                            <tr>
+                                <td colspan="4" class="text-center">
+                                    Loading vehicles...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             CUSTOMER MANAGEMENT
+        ================================================== -->
+
+        <section id="customers" class="page-section">
+
+            <div class="page-intro">
+                <h4>Customer Management</h4>
+                <p>Add, view, search and update customer information.</p>
+            </div>
+
+
+            <div class="content-panel">
+
+                <div class="panel-header">
+
+                    <div>
+                        <h5>Customer Records</h5>
+                        <p>Manage registered customers</p>
+                    </div>
+
+                    <button class="btn btn-primary"
+                            type="button"
+                            onclick="openForm('customer-form')">
+                        <i class="bi bi-plus-lg"></i>
+                        Add Customer
+                    </button>
+
+                </div>
+
+
+                <!-- ADD CUSTOMER FORM -->
+
+                <div id="customer-form" class="form-panel hidden">
+
+                    <div class="form-panel-header">
+
+                        <h5>Add New Customer</h5>
+
+                        <button type="button"
+                                class="btn-close"
+                                onclick="closeForm('customer-form')">
+                        </button>
+
+                    </div>
+
+
+                    <form id="add-customer-form">
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="customer-name"
+                                       class="form-label">
+                                    Customer Name
+                                </label>
+
+                                <input type="text"
+                                       id="customer-name"
+                                       class="form-control"
+                                       placeholder="Enter customer name"
+                                       required>
+
+                            </div>
+
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="customer-phone"
+                                       class="form-label">
+                                    Phone Number
+                                </label>
+
+                                <input type="tel"
+                                       id="customer-phone"
+                                       class="form-control"
+                                       placeholder="Enter phone number"
+                                       required>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="form-actions">
+
+                            <button type="submit" class="btn btn-primary">
+                                Save Customer
+                            </button>
+
+                            <button type="button"
+                                    class="btn btn-secondary"
+                                    onclick="closeForm('customer-form')">
+                                Cancel
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+
+                <!-- CUSTOMER SEARCH -->
+
+                <div class="search-box">
+
+                    <i class="bi bi-search"></i>
+
+                    <input type="text"
+                           id="customer-search"
+                           class="form-control"
+                           placeholder="Search by customer name or phone number">
+
+                </div>
+
+
+                <!-- CUSTOMER TABLE -->
+
+                <div class="table-responsive">
+
+                    <table class="table">
+
                         <thead>
                             <tr>
                                 <th>Customer ID</th>
                                 <th>Customer Name</th>
                                 <th>Phone Number</th>
-                                <th>Email</th>
                             </tr>
                         </thead>
-                        <tbody id="customer-table"></tbody>
+
+                        <tbody id="customer-table">
+                            <tr>
+                                <td colspan="3" class="text-center">
+                                    Loading customers...
+                                </td>
+                            </tr>
+                        </tbody>
+
                     </table>
+
                 </div>
+
             </div>
+
         </section>
 
-        <!-- RENTALS -->
-        <section class="page" id="rentals">
+
+        <!-- =================================================
+             RENTAL MANAGEMENT
+        ================================================== -->
+
+        <section id="rentals" class="page-section">
 
             <div class="page-intro">
-                <div>
-                    <h2>Rental Management</h2>
-                    <p>Create rental bookings and monitor vehicle rental activity.</p>
-                </div>
+                <h4>Vehicle Rental</h4>
+                <p>Create a rental transaction for an available vehicle.</p>
             </div>
 
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-top">
-                        <span>Total Rentals</span>
-                        <i data-lucide="clipboard-list"></i>
+
+            <div class="content-panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h5>New Rental Transaction</h5>
+                        <p>Enter the rental details below</p>
                     </div>
-                    <h2 id="rental-total">0</h2>
-                    <p>All rental transactions</p>
                 </div>
 
-                <div class="stat-card">
-                    <div class="stat-top">
-                        <span>Active Rentals</span>
-                        <i data-lucide="key-round"></i>
-                    </div>
-                    <h2 id="rental-active">0</h2>
-                    <p>Vehicles currently rented</p>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-top">
-                        <span>Available Vehicles</span>
-                        <i data-lucide="car-front"></i>
-                    </div>
-                    <h2 id="rental-available">0</h2>
-                    <p>Ready for booking</p>
-                </div>
-            </div>
-
-            <div class="form-panel">
-                <h3>Create New Rental</h3>
-                <p>Choose an available vehicle, customer and rental date.</p>
 
                 <form id="rental-form">
-                    <div class="form-grid">
-                        <div>
-                            <label for="rental-vehicle">Select Vehicle</label>
-                            <select id="rental-vehicle" name="vehicle" required>
-                                <option value="">Select available vehicle</option>
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+
+                            <label for="rental-vehicle" class="form-label">
+                                Select Vehicle
+                            </label>
+
+                            <select id="rental-vehicle"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">
+                                    Select an available vehicle
+                                </option>
+
                             </select>
+
                         </div>
 
-                        <div>
-                            <label for="rental-customer">Select Customer</label>
-                            <select id="rental-customer" name="customer" required>
-                                <option value="">Select customer</option>
+
+                        <div class="col-md-6 mb-3">
+
+                            <label for="rental-customer" class="form-label">
+                                Select Customer
+                            </label>
+
+                            <select id="rental-customer"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">
+                                    Select a customer
+                                </option>
+
                             </select>
+
                         </div>
 
-                        <div>
-                            <label for="rental-date">Rental Date</label>
-                            <input type="date" id="rental-date" name="date" required>
+
+                        <div class="col-md-6 mb-3">
+
+                            <label for="rental-date" class="form-label">
+                                Rental Date
+                            </label>
+
+                            <input type="datetime-local"
+                                   id="rental-date"
+                                   class="form-control"
+                                   required>
+
                         </div>
+
+
+                        <div class="col-md-6 mb-3">
+
+                            <label for="rental-description"
+                                   class="form-label">
+                                Description
+                            </label>
+
+                            <input type="text"
+                                   id="rental-description"
+                                   class="form-control"
+                                   placeholder="Optional rental description">
+
+                        </div>
+
                     </div>
+
 
                     <div class="form-actions">
-                        <button type="submit" class="primary-btn">
-                            Confirm Rental
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i>
+                            Create Rental
                         </button>
+
+                        <button type="reset" class="btn btn-secondary">
+                            Clear Form
+                        </button>
+
                     </div>
+
                 </form>
+
             </div>
 
-            <div class="section-heading">
-                <div>
-                    <h2>Rental Records</h2>
-                    <p>Review rental bookings and their current status.</p>
-                </div>
-            </div>
-
-            <div class="panel">
-                <div class="table-wrapper">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>Rental ID</th>
-                                <th>Vehicle</th>
-                                <th>Customer</th>
-                                <th>Rental Date</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="rental-history-table">
-                            <tr>
-                                <td colspan="5" class="empty">
-                                    Rental records will appear here.
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
         </section>
 
-        <!-- RETURNS -->
-        <section class="page" id="returns">
+
+        <!-- =================================================
+             RETURN MANAGEMENT
+        ================================================== -->
+
+        <section id="returns" class="page-section">
 
             <div class="page-intro">
-                <div>
-                    <h2>Vehicle Returns</h2>
-                    <p>Process vehicle returns and update fleet availability.</p>
-                </div>
+                <h4>Vehicle Return</h4>
+                <p>Record the return of an actively rented vehicle.</p>
             </div>
 
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-top">
-                        <span>Total Returns</span>
-                        <i data-lucide="check-circle"></i>
+
+            <div class="content-panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h5>New Return Transaction</h5>
+                        <p>Select an active rental to record its return.</p>
                     </div>
-                    <h2 id="return-total">0</h2>
-                    <p>Completed return transactions</p>
                 </div>
 
-                <div class="stat-card">
-                    <div class="stat-top">
-                        <span>Pending Returns</span>
-                        <i data-lucide="clock"></i>
-                    </div>
-                    <h2 id="return-pending">0</h2>
-                    <p>Active rentals awaiting return</p>
-                </div>
-            </div>
-
-            <div class="form-panel">
-                <h3>Process Vehicle Return</h3>
-                <p>Select an active rental to record its return.</p>
 
                 <form id="return-form">
-                    <div class="form-grid">
-                        <div>
-                            <label for="return-rental">Select Active Rental</label>
-                            <select id="return-rental" name="rental" required>
-                                <option value="">Select active rental</option>
+
+                    <div class="row">
+
+                        <div class="col-md-12 mb-3">
+
+                            <label for="return-rental" class="form-label">
+                                Select Active Rental
+                            </label>
+
+                            <select id="return-rental"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">
+                                    Select an active rental
+                                </option>
+
                             </select>
+
                         </div>
 
-                        <div>
-                            <label for="return-date">Return Date</label>
-                            <input type="date" id="return-date" name="date" required>
+
+                        <div class="col-md-6 mb-3">
+
+                            <label for="return-date" class="form-label">
+                                Return Date
+                            </label>
+
+                            <input type="datetime-local"
+                                   id="return-date"
+                                   class="form-control"
+                                   required>
+
                         </div>
+
+
+                        <div class="col-md-6 mb-3">
+
+                            <label for="return-description"
+                                   class="form-label">
+                                Description
+                            </label>
+
+                            <input type="text"
+                                   id="return-description"
+                                   class="form-control"
+                                   placeholder="Optional return description">
+
+                        </div>
+
+
+                        <input type="hidden" id="return-vehicle">
+                        <input type="hidden" id="return-customer">
+
                     </div>
+
 
                     <div class="form-actions">
-                        <button type="submit" class="primary-btn">
-                            Confirm Vehicle Return
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i>
+                            Complete Return
                         </button>
+
+                        <button type="reset" class="btn btn-secondary">
+                            Clear Form
+                        </button>
+
                     </div>
+
                 </form>
+
             </div>
 
-            <div class="section-heading">
-                <div>
-                    <h2>Return History</h2>
-                    <p>Previously completed vehicle returns.</p>
-                </div>
-            </div>
-
-            <div class="panel">
-                <div class="table-wrapper">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>Return ID</th>
-                                <th>Vehicle</th>
-                                <th>Customer</th>
-                                <th>Return Date</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="return-history-table">
-                            <tr>
-                                <td colspan="5" class="empty">
-                                    Return records will appear here.
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
         </section>
 
-        <!-- AVAILABILITY -->
-        <section class="page" id="availability">
+
+        <!-- =================================================
+             VEHICLE AVAILABILITY
+        ================================================== -->
+
+        <section id="availability" class="page-section">
 
             <div class="page-intro">
-                <div>
-                    <h2>Vehicle Availability</h2>
-                    <p>Monitor available and rented vehicles across your fleet.</p>
-                </div>
+                <h4>Vehicle Availability</h4>
+                <p>
+                    View the current status of each vehicle based on
+                    its rental and return transaction history.
+                </p>
             </div>
 
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-top">
-                        <span>Total Fleet</span>
-                        <i data-lucide="car-front"></i>
+
+            <div class="content-panel">
+
+                <div class="panel-header">
+
+                    <div>
+                        <h5>Vehicle Availability Records</h5>
+                        <p>Current vehicle status and active rental details</p>
                     </div>
-                    <h2 id="availability-total">0</h2>
-                    <p>All registered vehicles</p>
+
                 </div>
 
-                <div class="stat-card">
-                    <div class="stat-top">
-                        <span>Available</span>
-                        <i data-lucide="check-circle"></i>
-                    </div>
-                    <h2 id="availability-available">0</h2>
-                    <p>Ready for new rentals</p>
-                </div>
 
-                <div class="stat-card">
-                    <div class="stat-top">
-                        <span>Rented</span>
-                        <i data-lucide="key-round"></i>
-                    </div>
-                    <h2 id="availability-rented">0</h2>
-                    <p>Currently on rental</p>
-                </div>
-            </div>
+                <div class="table-responsive">
 
-            <div class="section-heading">
-                <div>
-                    <h2>Fleet Availability Overview</h2>
-                    <p>Current vehicle status based on rental and return records.</p>
-                </div>
-            </div>
-
-            <div class="panel">
-                <div class="table-wrapper">
                     <table class="table">
+
                         <thead>
                             <tr>
                                 <th>Vehicle ID</th>
-                                <th>Vehicle Name</th>
                                 <th>Registration Number</th>
-                                <th>Category</th>
-                                <th>Availability</th>
+                                <th>Model</th>
+                                <th>Current Status</th>
+                                <th>Active Rental ID</th>
+                                <th>Customer Name</th>
+                                <th>Rental Date</th>
+                                <th>Days Rented</th>
                             </tr>
                         </thead>
-                        <tbody id="availability-table"></tbody>
+
+                        <tbody id="availability-table">
+
+                            <tr>
+                                <td colspan="8" class="text-center">
+                                    Loading availability...
+                                </td>
+                            </tr>
+
+                        </tbody>
+
                     </table>
+
                 </div>
+
             </div>
+
         </section>
 
-        <!-- TRANSACTION LEDGER -->
-        <section class="page" id="ledger">
+
+        <!-- =================================================
+             TRANSACTION LEDGER
+        ================================================== -->
+
+        <section id="ledger" class="page-section">
 
             <div class="page-intro">
-                <div>
-                    <h2>Transaction Ledger</h2>
-                    <p>Complete history of vehicle rentals and returns.</p>
-                </div>
-                <button class="secondary-btn" onclick="exportCSV()">
-                    Export CSV
-                </button>
+                <h4>Transaction Ledger</h4>
+                <p>
+                    View the chronological history of rental and
+                    return transactions.
+                </p>
             </div>
 
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <span>Total Transactions</span>
-                    <h2 id="ledger-total">0</h2>
-                    <p>All recorded activities</p>
+
+            <div class="content-panel">
+
+                <div class="panel-header">
+
+                    <div>
+                        <h5>Transaction Records</h5>
+                        <p>Complete transaction history</p>
+                    </div>
+
                 </div>
 
-                <div class="stat-card">
-                    <span>Rental Transactions</span>
-                    <h2 id="ledger-rentals">0</h2>
-                    <p>Vehicles rented</p>
+
+                <!-- LEDGER SEARCH -->
+
+                <div class="search-box">
+
+                    <i class="bi bi-search"></i>
+
+                    <input type="text"
+                           id="ledger-search"
+                           class="form-control"
+                           placeholder="Search transactions">
+
                 </div>
 
-                <div class="stat-card">
-                    <span>Return Transactions</span>
-                    <h2 id="ledger-returns">0</h2>
-                    <p>Vehicles returned</p>
-                </div>
-            </div>
 
-            <div class="section-heading">
-                <div>
-                    <h2>Transaction Records</h2>
-                    <p>Search and review transaction history.</p>
-                </div>
-            </div>
+                <!-- LEDGER TABLE -->
 
-            <input type="search" id="ledger-search" class="search-input"
-                   placeholder="Search transaction ID, vehicle or customer...">
+                <div class="table-responsive">
 
-            <div class="panel">
-                <div class="table-wrapper">
                     <table class="table">
+
                         <thead>
                             <tr>
                                 <th>Transaction ID</th>
+                                <th>Vehicle ID</th>
+                                <th>Customer ID</th>
                                 <th>Transaction Type</th>
-                                <th>Vehicle</th>
-                                <th>Customer</th>
-                                <th>Date</th>
+                                <th>Transaction Date</th>
+                                <th>Related Transaction ID</th>
+                                <th>Description</th>
                             </tr>
                         </thead>
-                        <tbody id="ledger-table"></tbody>
+
+                        <tbody id="ledger-table">
+
+                            <tr>
+                                <td colspan="7" class="text-center">
+                                    Loading transaction records...
+                                </td>
+                            </tr>
+
+                        </tbody>
+
                     </table>
+
                 </div>
+
             </div>
+
         </section>
 
-        <!-- REPORTS -->
-        
-<section class="page" id="reports">
 
-    <div class="page-intro">
-        <div>
-            <h2>Reports & Analytics</h2>
-            <p>Understand your fleet's rental activity.</p>
-        </div>
+        <!-- =================================================
+             REPORTS
+        ================================================== -->
 
-        <button class="primary-btn" onclick="exportCSV()">
-            <i data-lucide="download"></i>
-            Download File
-        </button>
-    </div>
+        <section id="reports" class="page-section">
 
-    <div class="stats-grid">
-        <div class="stat-card">
-            <div class="stat-top">
-                <span>Total Rentals</span>
-                <i data-lucide="clipboard-list"></i>
+            <div class="page-intro">
+                <h4>Reports</h4>
+                <p>
+                    View vehicle and transaction summaries and
+                    export the availability report.
+                </p>
             </div>
-            <h2 id="report-rentals">0</h2>
-            <p>Total rental transactions</p>
-        </div>
 
-        <div class="stat-card">
-            <div class="stat-top">
-                <span>Total Returns</span>
-                <i data-lucide="check-circle"></i>
+
+            <!-- REPORT SUMMARY -->
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">
+                        <i class="bi bi-box-arrow-up-right"></i>
+                    </div>
+
+                    <div>
+                        <p>Total Rentals</p>
+                        <h3 id="report-rentals">0</h3>
+                    </div>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">
+                        <i class="bi bi-box-arrow-in-down-left"></i>
+                    </div>
+
+                    <div>
+                        <p>Total Returns</p>
+                        <h3 id="report-returns">0</h3>
+                    </div>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+
+                    <div>
+                        <p>Available Vehicles</p>
+                        <h3 id="report-available">0</h3>
+                    </div>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">
+                        <i class="bi bi-key"></i>
+                    </div>
+
+                    <div>
+                        <p>Rented Vehicles</p>
+                        <h3 id="report-rented">0</h3>
+                    </div>
+
+                </div>
+
             </div>
-            <h2 id="report-returns">0</h2>
-            <p>Total return transactions</p>
-        </div>
 
-        <div class="stat-card">
-            <div class="stat-top">
-                <span>Available Vehicles</span>
-                <i data-lucide="car-front"></i>
+
+            <!-- AVAILABILITY REPORT -->
+
+            <div class="content-panel">
+
+                <div class="panel-header">
+
+                    <div>
+                        <h5>Vehicle Availability Report</h5>
+                        <p>
+                            Detailed availability and active rental information
+                        </p>
+                    </div>
+
+
+                    <div class="report-actions">
+
+                        <button type="button"
+                                id="download-report"
+                                class="btn btn-success">
+
+                            <i class="bi bi-download"></i>
+                            Download CSV
+
+                        </button>
+
+
+                        <button type="button"
+                                id="print-report"
+                                class="btn btn-outline-primary">
+
+                            <i class="bi bi-printer"></i>
+                            Print Report
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <div class="table-responsive">
+
+                    <table class="table">
+
+                        <thead>
+                            <tr>
+                                <th>Vehicle ID</th>
+                                <th>Registration Number</th>
+                                <th>Model</th>
+                                <th>Current Status</th>
+                                <th>Active Rental ID</th>
+                                <th>Customer Name</th>
+                                <th>Rental Date</th>
+                                <th>Days Rented</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="report-availability-table">
+
+                            <tr>
+                                <td colspan="8" class="text-center">
+                                    Loading report...
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
             </div>
-            <h2 id="report-available">0</h2>
-            <p>Currently available</p>
-        </div>
 
-        <div class="stat-card">
-            <div class="stat-top">
-                <span>Rented Vehicles</span>
-                <i data-lucide="key-round"></i>
-            </div>
-            <h2 id="report-rented">0</h2>
-            <p>Currently rented</p>
-        </div>
-    </div>
+        </section>
 
-    <div class="section-heading">
-        <div>
-            <h2>Business Summary</h2>
-            <p>Overview of fleet and transaction activity.</p>
-        </div>
-    </div>
 
-    <div class="panel">
-        <div class="table-wrapper">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Report Metric</th>
-                        <th>Current Value</th>
-                    </tr>
-                </thead>
+        <!-- =================================================
+             FOOTER
+        ================================================== -->
 
-                <tbody>
-                    <tr>
-                        <td>Total Registered Vehicles</td>
-                        <td id="summary-vehicles">0</td>
-                    </tr>
+        <footer class="main-footer">
 
-                    <tr>
-                        <td>Total Registered Customers</td>
-                        <td id="summary-customers">0</td>
-                    </tr>
+            <p>
+                Transaction-Based Ledger and Balance System
+            </p>
 
-                    <tr>
-                        <td>Total Transactions</td>
-                        <td id="summary-transactions">0</td>
-                    </tr>
+            <small>
+                Vehicle Rental and Return Management
+            </small>
 
-                    <tr>
-                        <td>Active Rentals</td>
-                        <td id="summary-active">0</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
+        </footer>
 
-</section>
+    </main>
 
-<footer class="footer">
-    <p>© 2026 VeloRent. Vehicle Rental System.</p>
-</footer>
-
-</main>
 </div>
 
-<div id="toast" class="toast"></div>
 
-<script src="/static/js/script.js"></script>
+<!-- =====================================================
+     TOAST / NOTIFICATION CONTAINER
+====================================================== -->
 
-<script>
-    if (window.lucide) {
-        lucide.createIcons();
-    }
+<div id="toast-container"
+     class="toast-container position-fixed bottom-0 end-0 p-3">
+</div>
 
-    const dateElement = document.getElementById("today-date");
 
-    if (dateElement) {
-        dateElement.textContent = new Date().toLocaleDateString("en-IN", {
-            day: "numeric",
-            month: "short",
-            year: "numeric"
-        });
-    }
+<!-- Bootstrap JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<!-- Custom JavaScript -->
+<script src="{{ url_for('static', filename='script.js') }}">
 </script>
 
 </body>

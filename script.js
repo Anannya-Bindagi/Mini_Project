@@ -1,614 +1,1628 @@
+// ==========================================================
+// TRANSACTION-BASED LEDGER AND BALANCE SYSTEM
+// FRONTEND JAVASCRIPT
+// ==========================================================
+
+
+// ==========================================================
+// 1. GLOBAL DATA
+// ==========================================================
 
 let vehicles = [];
 let customers = [];
 let transactions = [];
+let availability = [];
+let currentReport = {};
 
-const $ = id => document.getElementById(id);
 
-const today = () => {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
+// ==========================================================
+// 2. API REQUEST FUNCTION
+// ==========================================================
 
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-}[c]));
+async function apiRequest(url, options = {}) {
 
-const fmt = date => date
-    ? new Date(date + 'T00:00:00').toLocaleDateString('en-IN', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric'
-    })
-    : '-';
-
-function notify(message) {
-    const toast = $('toast');
-    if (!toast) return;
-
-    toast.textContent = message;
-    toast.classList.add('show');
-
-    setTimeout(() => toast.classList.remove('show'), 2800);
-}
-
-function badge(status) {
-    const cls = String(status).toLowerCase();
-    return `<span class="status ${esc(cls)}">${esc(status)}</span>`;
-}
-
-async function api(url, options = {}) {
     const response = await fetch(url, {
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+            "Content-Type": "application/json"
+        },
         ...options
     });
 
-    const data = await response.json();
+    let result = {};
+
+    try {
+        result = await response.json();
+    } catch {
+        result = {};
+    }
 
     if (!response.ok) {
-        throw new Error(data.error || 'Request failed');
+        throw new Error(
+            result.message ||
+            result.error ||
+            `Request failed. Status: ${response.status}`
+        );
     }
 
-    return data;
+    return result;
 }
 
-/* LOAD DATABASE DATA */
 
-async function refreshAll() {
+// ==========================================================
+// 3. TOAST MESSAGE
+// ==========================================================
+
+function showToast(message, type = "success") {
+
+    let toast = document.getElementById("app-toast");
+
+    if (!toast) {
+
+        toast = document.createElement("div");
+        toast.id = "app-toast";
+
+        toast.style.position = "fixed";
+        toast.style.top = "20px";
+        toast.style.right = "20px";
+        toast.style.zIndex = "9999";
+        toast.style.padding = "14px 20px";
+        toast.style.borderRadius = "8px";
+        toast.style.color = "white";
+        toast.style.maxWidth = "350px";
+        toast.style.boxShadow = "0 4px 12px rgba(0,0,0,0.2)";
+
+        document.body.appendChild(toast);
+    }
+
+    toast.style.backgroundColor =
+        type === "error" ? "#dc3545" : "#198754";
+
+    toast.textContent = message;
+    toast.style.display = "block";
+
+    clearTimeout(toast.hideTimer);
+
+    toast.hideTimer = setTimeout(() => {
+        toast.style.display = "none";
+    }, 3500);
+}
+
+
+// ==========================================================
+// 4. HTML ESCAPE FUNCTION
+// ==========================================================
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, character => {
+
+        const characters = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        };
+
+        return characters[character];
+    });
+}
+
+
+// ==========================================================
+// 5. NAVIGATION
+// ==========================================================
+
+function initializeNavigation() {
+
+    const navigationLinks =
+        document.querySelectorAll(".sidebar-nav .nav-link");
+
+    navigationLinks.forEach(link => {
+
+        link.addEventListener("click", event => {
+
+            event.preventDefault();
+
+            const pageName = link.dataset.page;
+
+            if (!pageName) return;
+
+            showPage(pageName);
+        });
+    });
+}
+
+
+function showPage(pageName) {
+
+    document.querySelectorAll(".page-section").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    document.querySelectorAll(".sidebar-nav .nav-link").forEach(link => {
+        link.classList.remove("active");
+    });
+
+    const selectedPage = document.getElementById(pageName);
+
+    if (!selectedPage) {
+        showToast("Page could not be found.", "error");
+        return;
+    }
+
+    selectedPage.classList.add("active");
+
+    const selectedLink =
+        document.querySelector(
+            `.sidebar-nav .nav-link[data-page="${pageName}"]`
+        );
+
+    if (selectedLink) {
+        selectedLink.classList.add("active");
+    }
+
+    const heading = document.getElementById("page-heading");
+    const breadcrumb = document.getElementById("breadcrumb");
+
+    const pageTitles = {
+        dashboard: "Dashboard",
+        vehicles: "Vehicle Management",
+        customers: "Customer Management",
+        rentals: "Rental Transactions",
+        returns: "Return Transactions",
+        availability: "Vehicle Availability",
+        ledger: "Transaction Ledger",
+        reports: "Reports"
+    };
+
+    const title = pageTitles[pageName] || "Dashboard";
+
+    if (heading) heading.textContent = title;
+    if (breadcrumb) breadcrumb.textContent = title;
+
+    if (pageName === "reports") {
+        loadReports();
+    }
+
+    if (pageName === "returns") {
+        loadReturnOptions();
+    }
+
+    if (pageName === "rentals") {
+        loadRentalOptions();
+    }
+
+    if (pageName === "availability") {
+        loadAvailability();
+    }
+
+    if (pageName === "ledger") {
+        loadTransactions();
+    }
+
+    if (pageName === "vehicles") {
+        loadVehicles();
+    }
+
+    if (pageName === "customers") {
+        loadCustomers();
+    }
+}
+
+
+// ==========================================================
+// 6. FORM SHOW / HIDE
+// MATCHES INLINE HTML BUTTONS
+// ==========================================================
+
+function openForm(formId) {
+
+    const form = document.getElementById(formId);
+
+    if (form) {
+        form.classList.remove("hidden");
+    }
+}
+
+
+function closeForm(formId) {
+
+    const form = document.getElementById(formId);
+
+    if (form) {
+        form.classList.add("hidden");
+    }
+}
+
+
+// ==========================================================
+// 7. LOAD VEHICLES
+// ==========================================================
+
+async function loadVehicles(search = "") {
+
     try {
-        const data = await api('/api/data');
 
-        vehicles = data.vehicles || [];
-        customers = data.customers || [];
-        transactions = data.transactions || [];
+        const result = await apiRequest(
+            `/api/vehicles?search=${encodeURIComponent(search)}`
+        );
 
-        renderAll();
+        vehicles = result.vehicles || [];
+
+        renderVehicles();
+
+        return vehicles;
 
     } catch (error) {
-        console.error(error);
-        notify('Database error: ' + error.message);
+
+        showToast("Unable to load vehicles: " + error.message, "error");
+
+        return [];
     }
 }
 
-/* GENERAL RENDERING */
 
-function renderAll() {
-    renderVehicles($('vehicle-search')?.value || '');
-    renderCustomers($('customer-search')?.value || '');
-    renderAvailability();
-    renderLedger($('ledger-search')?.value || '');
+// ==========================================================
+// 8. DISPLAY VEHICLES
+// FOUR COLUMNS AS IN HTML
+// ==========================================================
 
-    renderRecent();
-    renderDropdowns();
-    renderRentalHistory();
-    renderReturnHistory();
+function renderVehicles() {
 
-    updateStatistics();
+    const table = document.getElementById("vehicle-table");
 
-    if (window.lucide) {
-        lucide.createIcons();
+    if (!table) return;
+
+    if (!vehicles.length) {
+
+        table.innerHTML = `
+            <tr>
+                <td colspan="4">No vehicles found.</td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    table.innerHTML = vehicles.map(vehicle => `
+
+        <tr>
+            <td>${escapeHTML(vehicle.vehicle_id)}</td>
+            <td>${escapeHTML(vehicle.registration_number)}</td>
+            <td>${escapeHTML(vehicle.model)}</td>
+            <td>${escapeHTML(vehicle.rental_price)}</td>
+        </tr>
+
+    `).join("");
+}
+
+
+// ==========================================================
+// 9. ADD VEHICLE
+// ==========================================================
+
+async function handleAddVehicle(event) {
+
+    event.preventDefault();
+
+    const registrationNumber =
+        document.getElementById("registration-number").value.trim();
+
+    const model =
+        document.getElementById("vehicle-model").value.trim();
+
+    const rentalPrice =
+        document.getElementById("rental-price").value.trim();
+
+    if (!registrationNumber || !model || !rentalPrice) {
+        showToast("Please fill in all vehicle details.", "error");
+        return;
+    }
+
+    if (!Number.isFinite(Number(rentalPrice)) || Number(rentalPrice) < 0) {
+        showToast("Enter a valid non-negative rental price.", "error");
+        return;
+    }
+
+    try {
+
+        await apiRequest("/api/vehicles", {
+            method: "POST",
+            body: JSON.stringify({
+                registration_number: registrationNumber,
+                model: model,
+                rental_price: rentalPrice
+            })
+        });
+
+        showToast("Vehicle added successfully.");
+
+        document.getElementById("add-vehicle-form").reset();
+
+        closeForm("vehicle-form");
+
+        await refreshAllData();
+
+    } catch (error) {
+
+        showToast(error.message, "error");
     }
 }
 
-/* VEHICLE MANAGEMENT */
 
-function renderVehicles(search = '') {
-    const filtered = vehicles.filter(v =>
-        `${v.code} ${v.name} ${v.registration}`
-            .toLowerCase()
-            .includes(search.toLowerCase())
-    );
+// ==========================================================
+// 10. LOAD CUSTOMERS
+// ==========================================================
 
-    const table = $('vehicle-table');
+async function loadCustomers(search = "") {
+
+    try {
+
+        const result = await apiRequest(
+            `/api/customers?search=${encodeURIComponent(search)}`
+        );
+
+        customers = result.customers || [];
+
+        renderCustomers();
+
+        return customers;
+
+    } catch (error) {
+
+        showToast("Unable to load customers: " + error.message, "error");
+
+        return [];
+    }
+}
+
+
+// ==========================================================
+// 11. DISPLAY CUSTOMERS
+// THREE COLUMNS AS IN HTML
+// ==========================================================
+
+function renderCustomers() {
+
+    const table = document.getElementById("customer-table");
+
     if (!table) return;
 
-    table.innerHTML = filtered.length
-        ? filtered.map(v => `
+    if (!customers.length) {
+
+        table.innerHTML = `
             <tr>
-                <td>${esc(v.code)}</td>
-                <td>${esc(v.name)}</td>
-                <td>${esc(v.registration)}</td>
-                <td>${esc(v.type)}</td>
-                <td>${esc(v.year || '-')}</td>
-                <td>${badge(v.status)}</td>
+                <td colspan="3">No customers found.</td>
             </tr>
-        `).join('')
-        : `<tr><td colspan="6" class="empty">No vehicles found</td></tr>`;
+        `;
+
+        return;
+    }
+
+    table.innerHTML = customers.map(customer => `
+
+        <tr>
+            <td>${escapeHTML(customer.customer_id)}</td>
+            <td>${escapeHTML(customer.customer_name)}</td>
+            <td>${escapeHTML(customer.phone_number)}</td>
+        </tr>
+
+    `).join("");
 }
 
-/* CUSTOMER MANAGEMENT */
 
-function renderCustomers(search = '') {
-    const filtered = customers.filter(c =>
-        `${c.code} ${c.name} ${c.phone} ${c.email}`
-            .toLowerCase()
-            .includes(search.toLowerCase())
-    );
+// ==========================================================
+// 12. ADD CUSTOMER
+// PHONE VALIDATION MATCHES FLASK
+// ==========================================================
 
-    const table = $('customer-table');
+async function handleAddCustomer(event) {
+
+    event.preventDefault();
+
+    const name =
+        document.getElementById("customer-name").value.trim();
+
+    const phone =
+        document.getElementById("customer-phone").value.trim();
+
+    if (!name || !phone) {
+        showToast("Please enter customer name and phone number.", "error");
+        return;
+    }
+
+    if (!/^[0-9]{7,15}$/.test(phone)) {
+        showToast(
+            "Phone number must contain 7 to 15 digits.",
+            "error"
+        );
+        return;
+    }
+
+    try {
+
+        await apiRequest("/api/customers", {
+            method: "POST",
+            body: JSON.stringify({
+                customer_name: name,
+                phone_number: phone
+            })
+        });
+
+        showToast("Customer added successfully.");
+
+        document.getElementById("add-customer-form").reset();
+
+        closeForm("customer-form");
+
+        await refreshAllData();
+
+    } catch (error) {
+
+        showToast(error.message, "error");
+    }
+}
+
+
+// ==========================================================
+// 13. LOAD TRANSACTIONS
+// ==========================================================
+
+async function loadTransactions() {
+
+    try {
+
+        const result = await apiRequest("/api/transactions");
+
+        transactions = result.transactions || [];
+
+        renderTransactions();
+        renderRecentTransactions();
+
+        return transactions;
+
+    } catch (error) {
+
+        showToast("Unable to load transactions: " + error.message, "error");
+
+        return [];
+    }
+}
+
+
+// ==========================================================
+// 14. DISPLAY TRANSACTION LEDGER
+// ==========================================================
+
+function renderTransactions() {
+
+    const table = document.getElementById("ledger-table");
+
     if (!table) return;
 
-    table.innerHTML = filtered.length
-        ? filtered.map(c => `
+    if (!transactions.length) {
+
+        table.innerHTML = `
             <tr>
-                <td>${esc(c.code)}</td>
-                <td>${esc(c.name)}</td>
-                <td>${esc(c.phone)}</td>
-                <td>${esc(c.email || '-')}</td>
+                <td colspan="7">No transactions found.</td>
             </tr>
-        `).join('')
-        : `<tr><td colspan="4" class="empty">No customers found</td></tr>`;
+        `;
+
+        return;
+    }
+
+    table.innerHTML = transactions.map(transaction => `
+
+        <tr>
+            <td>${escapeHTML(transaction.transaction_id)}</td>
+            <td>${escapeHTML(transaction.vehicle_id)}</td>
+            <td>${escapeHTML(transaction.customer_id ?? "-")}</td>
+            <td>${escapeHTML(transaction.transaction_type)}</td>
+            <td>${escapeHTML(transaction.transaction_date)}</td>
+            <td>${escapeHTML(transaction.related_transaction_id ?? "-")}</td>
+            <td>${escapeHTML(transaction.description || "-")}</td>
+        </tr>
+
+    `).join("");
 }
 
-/* AVAILABILITY */
 
-function renderAvailability() {
-    const table = $('availability-table');
-    if (!table) return;
+// ==========================================================
+// 15. RECENT TRANSACTIONS
+// ==========================================================
 
-    table.innerHTML = vehicles.length
-        ? vehicles.map(v => `
-            <tr>
-                <td>${esc(v.code)}</td>
-                <td>${esc(v.name)}</td>
-                <td>${esc(v.registration)}</td>
-                <td>${esc(v.type)}</td>
-                <td>${badge(v.status)}</td>
-            </tr>
-        `).join('')
-        : `<tr><td colspan="5" class="empty">No vehicles registered</td></tr>`;
-}
+function renderRecentTransactions() {
 
-/* RENTAL AND RETURN HELPERS */
+    const table = document.getElementById("recent-transactions");
 
-function getActiveRentals() {
-    return transactions.filter(t =>
-        t.type === 'Rental' &&
-        !transactions.some(x =>
-            x.type === 'Return' && x.rentalId === t.code
-        )
-    );
-}
-
-function vehicleName(id, fallback) {
-    return vehicles.find(v => Number(v.id) === Number(id))?.name || fallback || '-';
-}
-
-function customerName(id) {
-    return customers.find(c => Number(c.id) === Number(id))?.name || '-';
-}
-
-/* RENTAL HISTORY */
-
-function renderRentalHistory() {
-    const table = $('rental-history-table');
-    if (!table) return;
-
-    const rentals = transactions.filter(t => t.type === 'Rental');
-
-    table.innerHTML = rentals.length
-        ? rentals.map(t => {
-            const returned = transactions.some(x =>
-                x.type === 'Return' && x.rentalId === t.code
-            );
-
-            return `
-                <tr>
-                    <td>${esc(t.code)}</td>
-                    <td>${esc(vehicleName(t.vehicleId, t.vehicleCode))}</td>
-                    <td>${esc(customerName(t.customerId))}</td>
-                    <td>${fmt(t.date)}</td>
-                    <td>${badge(returned ? 'Returned' : 'Active')}</td>
-                </tr>
-            `;
-        }).join('')
-        : `<tr><td colspan="5" class="empty">No rental records yet</td></tr>`;
-}
-
-/* RETURN HISTORY */
-
-function renderReturnHistory() {
-    const table = $('return-history-table');
-    if (!table) return;
-
-    const returns = transactions.filter(t => t.type === 'Return');
-
-    table.innerHTML = returns.length
-        ? returns.map(t => `
-            <tr>
-                <td>${esc(t.code)}</td>
-                <td>${esc(vehicleName(t.vehicleId, t.vehicleCode))}</td>
-                <td>${esc(customerName(t.customerId))}</td>
-                <td>${fmt(t.date)}</td>
-                <td>${badge('Completed')}</td>
-            </tr>
-        `).join('')
-        : `<tr><td colspan="5" class="empty">No return records yet</td></tr>`;
-}
-
-/* TRANSACTION LEDGER */
-
-function renderLedger(search = '') {
-    const table = $('ledger-table');
-    if (!table) return;
-
-    const filtered = transactions.filter(t =>
-        `${t.code} ${t.type} ${t.vehicleCode} ${t.customerCode} ${t.date}`
-            .toLowerCase()
-            .includes(search.toLowerCase())
-    );
-
-    table.innerHTML = filtered.length
-        ? filtered.map(t => `
-            <tr>
-                <td>${esc(t.code)}</td>
-                <td>${badge(t.type)}</td>
-                <td>${esc(vehicleName(t.vehicleId, t.vehicleCode))}</td>
-                <td>${esc(customerName(t.customerId))}</td>
-                <td>${fmt(t.date)}</td>
-            </tr>
-        `).join('')
-        : `<tr><td colspan="5" class="empty">No transactions found</td></tr>`;
-}
-
-/* DASHBOARD RECENT TRANSACTIONS */
-
-function renderRecent() {
-    const table = $('recent-transactions');
     if (!table) return;
 
     const recent = transactions.slice(0, 5);
 
-    table.innerHTML = recent.length
-        ? recent.map(t => `
+    if (!recent.length) {
+
+        table.innerHTML = `
             <tr>
-                <td>${esc(t.code)}</td>
-                <td>${esc(vehicleName(t.vehicleId, t.vehicleCode))}</td>
-                <td>${badge(t.type)}</td>
-                <td>${fmt(t.date)}</td>
+                <td colspan="5">No recent transactions.</td>
             </tr>
-        `).join('')
-        : `<tr><td colspan="4" class="empty">No transactions yet</td></tr>`;
-}
+        `;
 
-/* DROPDOWN MENUS */
-
-function renderDropdowns() {
-    const availableVehicles = vehicles.filter(v => v.status === 'Available');
-    const activeRentals = getActiveRentals();
-
-    if ($('rental-vehicle')) {
-        $('rental-vehicle').innerHTML =
-            '<option value="">Select available vehicle</option>' +
-            availableVehicles.map(v =>
-                `<option value="${v.id}">${esc(v.code + ' - ' + v.name)}</option>`
-            ).join('');
+        return;
     }
 
-    if ($('rental-customer')) {
-        $('rental-customer').innerHTML =
-            '<option value="">Select customer</option>' +
-            customers.map(c =>
-                `<option value="${c.id}">${esc(c.code + ' - ' + c.name)}</option>`
-            ).join('');
-    }
+    table.innerHTML = recent.map(transaction => `
 
-    if ($('return-rental')) {
-        $('return-rental').innerHTML =
-            '<option value="">Select active rental</option>' +
-            activeRentals.map(t =>
-                `<option value="${t.id}">${esc(t.code + ' - ' + t.vehicleCode + ' / ' + t.customerCode)}</option>`
-            ).join('');
-    }
+        <tr>
+            <td>${escapeHTML(transaction.transaction_id)}</td>
+            <td>${escapeHTML(transaction.vehicle_id)}</td>
+            <td>${escapeHTML(transaction.customer_id ?? "-")}</td>
+            <td>${escapeHTML(transaction.transaction_type)}</td>
+            <td>${escapeHTML(transaction.transaction_date)}</td>
+        </tr>
+
+    `).join("");
 }
 
-/* ALL STATISTICS */
 
-function updateStatistics() {
-    const totalVehicles = vehicles.length;
-    const totalCustomers = customers.length;
-    const rented = vehicles.filter(v => v.status === 'Rented').length;
-    const available = totalVehicles - rented;
+// ==========================================================
+// 16. LOAD VEHICLE AVAILABILITY
+// ==========================================================
 
-    const rentals = transactions.filter(t => t.type === 'Rental').length;
-    const returns = transactions.filter(t => t.type === 'Return').length;
-    const activeRentals = getActiveRentals().length;
-
-    const values = {
-        'total-vehicles': totalVehicles,
-        'total-customers': totalCustomers,
-        'active-rentals': activeRentals,
-        'available-vehicles': available,
-
-        'vehicle-total': totalVehicles,
-        'vehicle-available': available,
-        'vehicle-rented': rented,
-
-        'customer-total': totalCustomers,
-
-        'rental-total': rentals,
-        'rental-active': activeRentals,
-        'rental-available': available,
-
-        'return-total': returns,
-        'return-pending': activeRentals,
-
-        'availability-total': totalVehicles,
-        'availability-available': available,
-        'availability-rented': rented,
-
-        'ledger-total': transactions.length,
-        'ledger-rentals': rentals,
-        'ledger-returns': returns,
-
-        'report-rentals': rentals,
-        'report-returns': returns,
-        'report-available': available,
-        'report-rented': rented,
-
-        'summary-vehicles': totalVehicles,
-        'summary-customers': totalCustomers,
-        'summary-transactions': transactions.length,
-        'summary-active': activeRentals
-    };
-
-    Object.entries(values).forEach(([id, value]) => {
-        if ($(id)) {
-            $(id).textContent = value;
-        }
-    });
-}
-
-/* PAGE NAVIGATION */
-
-const pageTitles = {
-    dashboard: 'Dashboard Overview',
-    vehicles: 'Vehicle Management',
-    customers: 'Customer Management',
-    rentals: 'Rental Management',
-    returns: 'Vehicle Returns',
-    availability: 'Vehicle Availability',
-    ledger: 'Transaction Ledger',
-    reports: 'Reports & Analytics'
-};
-
-function navigate(page) {
-    document.querySelectorAll('.page').forEach(section => {
-        section.classList.remove('active');
-    });
-
-    document.querySelectorAll('.nav-link').forEach(link => {
-        link.classList.remove('active');
-    });
-
-    $(page)?.classList.add('active');
-
-    document.querySelector(`.nav-link[data-page="${page}"]`)
-        ?.classList.add('active');
-
-    if ($('breadcrumb')) {
-        $('breadcrumb').textContent = pageTitles[page] || page;
-    }
-
-    if ($('page-heading')) {
-        $('page-heading').textContent = pageTitles[page] || page;
-    }
-}
-
-document.querySelectorAll('.nav-link').forEach(link => {
-    link.addEventListener('click', event => {
-        event.preventDefault();
-        navigate(link.dataset.page);
-    });
-});
-
-/* FORM OPEN AND CLOSE */
-
-function openForm(id) {
-    $(id)?.classList.remove('hidden');
-}
-
-function closeForm(id) {
-    $(id)?.classList.add('hidden');
-
-    const formId = id === 'vehicle-form'
-        ? 'add-vehicle-form'
-        : id === 'customer-form'
-            ? 'add-customer-form'
-            : null;
-
-    if (formId) {
-        $(formId)?.reset();
-    }
-}
-
-/* ADD VEHICLE */
-
-$('add-vehicle-form')?.addEventListener('submit', async event => {
-    event.preventDefault();
-
-    const form = new FormData(event.target);
+async function loadAvailability() {
 
     try {
-        await api('/api/vehicles', {
-            method: 'POST',
-            body: JSON.stringify({
-                registration: form.get('registration'),
-                name: form.get('name')
-            })
-        });
 
-        event.target.reset();
-        closeForm('vehicle-form');
+        const result = await apiRequest("/api/availability");
 
-        await refreshAll();
-        notify('Vehicle successfully registered.');
+        availability = result.vehicles || [];
+
+        renderAvailability();
+
+        return availability;
 
     } catch (error) {
-        notify(error.message);
+
+        showToast(
+            "Unable to load vehicle availability: " + error.message,
+            "error"
+        );
+
+        return [];
     }
-});
+}
 
-/* ADD CUSTOMER */
 
-$('add-customer-form')?.addEventListener('submit', async event => {
-    event.preventDefault();
+// ==========================================================
+// 17. DISPLAY DETAILED VEHICLE AVAILABILITY
+// EIGHT COLUMNS IN BOTH AVAILABILITY TABLES
+// ==========================================================
 
-    const form = new FormData(event.target);
+function renderAvailability() {
 
-    try {
-        await api('/api/customers', {
-            method: 'POST',
-            body: JSON.stringify({
-                name: form.get('name'),
-                phone: form.get('phone')
-            })
-        });
-
-        event.target.reset();
-        closeForm('customer-form');
-
-        await refreshAll();
-        notify('Customer successfully registered.');
-
-    } catch (error) {
-        notify(error.message);
-    }
-});
-
-/* CREATE RENTAL */
-
-$('rental-form')?.addEventListener('submit', async event => {
-    event.preventDefault();
-
-    const form = new FormData(event.target);
-
-    try {
-        await api('/api/rentals', {
-            method: 'POST',
-            body: JSON.stringify({
-                vehicle: form.get('vehicle'),
-                customer: form.get('customer'),
-                date: form.get('date')
-            })
-        });
-
-        event.target.reset();
-
-        if ($('rental-date')) {
-            $('rental-date').value = today();
-        }
-
-        await refreshAll();
-        notify('Rental successfully recorded.');
-
-    } catch (error) {
-        notify(error.message);
-    }
-});
-
-/* PROCESS RETURN */
-
-$('return-form')?.addEventListener('submit', async event => {
-    event.preventDefault();
-
-    const form = new FormData(event.target);
-
-    try {
-        await api('/api/returns', {
-            method: 'POST',
-            body: JSON.stringify({
-                rental: form.get('rental'),
-                date: form.get('date')
-            })
-        });
-
-        event.target.reset();
-
-        if ($('return-date')) {
-            $('return-date').value = today();
-        }
-
-        await refreshAll();
-        notify('Vehicle return successfully recorded.');
-
-    } catch (error) {
-        notify(error.message);
-    }
-});
-
-/* SEARCH */
-
-$('vehicle-search')?.addEventListener('input', event => {
-    renderVehicles(event.target.value);
-});
-
-$('customer-search')?.addEventListener('input', event => {
-    renderCustomers(event.target.value);
-});
-
-$('ledger-search')?.addEventListener('input', event => {
-    renderLedger(event.target.value);
-});
-
-/* CSV EXPORT */
-
-function exportCSV() {
-    const rows = [
-        ['Transaction ID', 'Type', 'Vehicle', 'Customer', 'Date'],
-        ...transactions.map(t => [
-            t.code,
-            t.type,
-            vehicleName(t.vehicleId, t.vehicleCode),
-            customerName(t.customerId),
-            t.date
-        ])
+    const tableIds = [
+        "availability-table",
+        "report-availability-table"
     ];
 
-    const csv = rows.map(row =>
-        row.map(value =>
-            '"' + String(value ?? '').replace(/"/g, '""') + '"'
-        ).join(',')
-    ).join('\n');
+    tableIds.forEach(tableId => {
 
-    const blob = new Blob(['\ufeff' + csv], {
-        type: 'text/csv;charset=utf-8;'
+        const table = document.getElementById(tableId);
+
+        if (!table) return;
+
+        if (!availability.length) {
+
+            table.innerHTML = `
+                <tr>
+                    <td colspan="8">No vehicle records found.</td>
+                </tr>
+            `;
+
+            return;
+        }
+
+        table.innerHTML = availability.map(vehicle => {
+
+            const status = String(
+                vehicle.availability || "UNKNOWN"
+            ).toUpperCase();
+
+            const badgeClass =
+                status === "AVAILABLE"
+                    ? "bg-success"
+                    : status === "RENTED"
+                        ? "bg-danger"
+                        : "bg-secondary";
+
+            const rentalId =
+                vehicle.rental_transaction_id ?? "-";
+
+            const customerName =
+                vehicle.customer_name ?? "-";
+
+            const rentalDate =
+                vehicle.rental_date
+                    ? new Date(vehicle.rental_date).toLocaleDateString()
+                    : "-";
+
+            const daysRented =
+                vehicle.days_rented !== null &&
+                vehicle.days_rented !== undefined
+                    ? vehicle.days_rented
+                    : "-";
+
+            return `
+
+                <tr>
+                    <td>${escapeHTML(vehicle.vehicle_id)}</td>
+
+                    <td>${escapeHTML(vehicle.registration_number)}</td>
+
+                    <td>${escapeHTML(vehicle.model)}</td>
+
+                    <td>
+                        <span class="badge ${badgeClass}">
+                            ${escapeHTML(status)}
+                        </span>
+                    </td>
+
+                    <td>${escapeHTML(rentalId)}</td>
+
+                    <td>${escapeHTML(customerName)}</td>
+
+                    <td>${escapeHTML(rentalDate)}</td>
+
+                    <td>${escapeHTML(daysRented)}</td>
+                </tr>
+
+            `;
+
+        }).join("");
+    });
+}
+
+
+// ==========================================================
+// 18. LOAD DASHBOARD
+// READS THE NESTED SUMMARY RESPONSE FROM FLASK
+// ==========================================================
+
+async function loadDashboard() {
+
+    try {
+
+        const result = await apiRequest("/api/dashboard");
+
+        const summary = result.summary || {};
+
+        const totalVehicles =
+            document.getElementById("total-vehicles");
+
+        const availableVehicles =
+            document.getElementById("available-vehicles");
+
+        const activeRentals =
+            document.getElementById("active-rentals");
+
+        const totalCustomers =
+            document.getElementById("total-customers");
+
+        if (totalVehicles) {
+            totalVehicles.textContent = summary.total_vehicles ?? 0;
+        }
+
+        if (availableVehicles) {
+            availableVehicles.textContent = summary.available_vehicles ?? 0;
+        }
+
+        if (activeRentals) {
+            activeRentals.textContent = summary.active_rentals ?? 0;
+        }
+
+        if (totalCustomers) {
+            totalCustomers.textContent = summary.total_customers ?? 0;
+        }
+
+    } catch (error) {
+
+        showToast("Unable to load dashboard: " + error.message, "error");
+    }
+}
+
+
+// ==========================================================
+// 19. LOAD RENTAL OPTIONS
+// ONLY AVAILABLE VEHICLES CAN BE SELECTED
+// ==========================================================
+
+async function loadRentalOptions() {
+
+    const vehicleDropdown =
+        document.getElementById("rental-vehicle");
+
+    const customerDropdown =
+        document.getElementById("rental-customer");
+
+    if (!vehicleDropdown || !customerDropdown) return;
+
+    try {
+
+        const results = await Promise.all([
+            apiRequest("/api/vehicles"),
+            apiRequest("/api/customers"),
+            apiRequest("/api/availability")
+        ]);
+
+        vehicles = results[0].vehicles || [];
+        customers = results[1].customers || [];
+        availability = results[2].vehicles || [];
+
+        const availableIds = new Set(
+            availability
+                .filter(vehicle =>
+                    String(vehicle.availability).toUpperCase() === "AVAILABLE"
+                )
+                .map(vehicle => String(vehicle.vehicle_id))
+        );
+
+        const availableVehicles = vehicles.filter(vehicle =>
+            availableIds.has(String(vehicle.vehicle_id))
+        );
+
+        vehicleDropdown.innerHTML = `
+            <option value="">Select an available vehicle</option>
+        `;
+
+        availableVehicles.forEach(vehicle => {
+
+            const option = document.createElement("option");
+
+            option.value = vehicle.vehicle_id;
+
+            option.textContent =
+                `${vehicle.model} - ${vehicle.registration_number}`;
+
+            vehicleDropdown.appendChild(option);
+        });
+
+        customerDropdown.innerHTML = `
+            <option value="">Select a customer</option>
+        `;
+
+        customers.forEach(customer => {
+
+            const option = document.createElement("option");
+
+            option.value = customer.customer_id;
+
+            option.textContent =
+                `${customer.customer_name} - ${customer.phone_number}`;
+
+            customerDropdown.appendChild(option);
+        });
+
+        if (!availableVehicles.length) {
+
+            vehicleDropdown.innerHTML = `
+                <option value="">No vehicles currently available</option>
+            `;
+        }
+
+        if (!customers.length) {
+
+            customerDropdown.innerHTML = `
+                <option value="">No customers registered</option>
+            `;
+        }
+
+    } catch (error) {
+
+        showToast("Unable to load rental options: " + error.message, "error");
+    }
+}
+
+
+// ==========================================================
+// 20. CREATE RENTAL TRANSACTION
+// ==========================================================
+
+async function handleRental(event) {
+
+    event.preventDefault();
+
+    const vehicleId =
+        document.getElementById("rental-vehicle").value;
+
+    const customerId =
+        document.getElementById("rental-customer").value;
+
+    const rentalDate =
+        document.getElementById("rental-date").value;
+
+    const description =
+        document.getElementById("rental-description").value.trim();
+
+    if (!vehicleId || !customerId || !rentalDate) {
+
+        showToast(
+            "Please complete all required rental details.",
+            "error"
+        );
+
+        return;
+    }
+
+    try {
+
+        await apiRequest("/api/rentals", {
+            method: "POST",
+            body: JSON.stringify({
+                vehicle_id: Number(vehicleId),
+                customer_id: Number(customerId),
+                transaction_date: rentalDate,
+                description: description
+            })
+        });
+
+        showToast("Rental transaction recorded successfully.");
+
+        document.getElementById("rental-form").reset();
+
+        await refreshAllData();
+
+    } catch (error) {
+
+        showToast(error.message, "error");
+    }
+}
+
+
+// ==========================================================
+// 21. IDENTIFY ACTIVE RENTALS
+// ==========================================================
+
+function getActiveRentals() {
+
+    const returnedRentalIds = new Set();
+
+    transactions.forEach(transaction => {
+
+        if (
+            String(transaction.transaction_type).toUpperCase() === "RETURN" &&
+            transaction.related_transaction_id !== null &&
+            transaction.related_transaction_id !== undefined
+        ) {
+
+            returnedRentalIds.add(
+                String(transaction.related_transaction_id)
+            );
+        }
     });
 
+    return transactions.filter(transaction => {
+
+        return (
+            String(transaction.transaction_type).toUpperCase() === "RENTAL" &&
+            !returnedRentalIds.has(String(transaction.transaction_id))
+        );
+    });
+}
+
+
+// ==========================================================
+// 22. LOAD RETURN OPTIONS
+// SHOW ONLY ACTIVE RENTALS
+// ==========================================================
+
+async function loadReturnOptions() {
+
+    const dropdown = document.getElementById("return-rental");
+
+    if (!dropdown) return;
+
+    try {
+
+        const results = await Promise.all([
+            apiRequest("/api/transactions"),
+            apiRequest("/api/vehicles"),
+            apiRequest("/api/customers")
+        ]);
+
+        transactions = results[0].transactions || [];
+        vehicles = results[1].vehicles || [];
+        customers = results[2].customers || [];
+
+        const vehicleMap = new Map(
+            vehicles.map(vehicle => [
+                String(vehicle.vehicle_id),
+                vehicle
+            ])
+        );
+
+        const customerMap = new Map(
+            customers.map(customer => [
+                String(customer.customer_id),
+                customer
+            ])
+        );
+
+        const activeRentals = getActiveRentals();
+
+        dropdown.innerHTML = `
+            <option value="">Select an active rental</option>
+        `;
+
+        if (!activeRentals.length) {
+
+            dropdown.innerHTML = `
+                <option value="">No active rentals available</option>
+            `;
+
+            return;
+        }
+
+        activeRentals.forEach(rental => {
+
+            const vehicle = vehicleMap.get(
+                String(rental.vehicle_id)
+            );
+
+            const customer = customerMap.get(
+                String(rental.customer_id)
+            );
+
+            const vehicleModel = vehicle
+                ? vehicle.model
+                : `Vehicle ${rental.vehicle_id}`;
+
+            const registrationNumber = vehicle
+                ? vehicle.registration_number
+                : "Registration unavailable";
+
+            const customerName = customer
+                ? customer.customer_name
+                : `Customer ${rental.customer_id}`;
+
+            const option = document.createElement("option");
+
+            option.value = rental.transaction_id;
+
+            option.dataset.vehicle = rental.vehicle_id;
+            option.dataset.customer = rental.customer_id;
+
+            option.textContent =
+                `Rental #${rental.transaction_id} - ` +
+                `${vehicleModel} - ` +
+                `${registrationNumber} - ` +
+                `${customerName}`;
+
+            dropdown.appendChild(option);
+        });
+
+    } catch (error) {
+
+        dropdown.innerHTML = `
+            <option value="">Unable to load active rentals</option>
+        `;
+
+        showToast(
+            "Unable to load return options: " + error.message,
+            "error"
+        );
+    }
+}
+
+
+// ==========================================================
+// 23. SELECT RENTAL DETAILS FOR RETURN
+// ==========================================================
+
+function handleRentalSelection() {
+
+    const dropdown = document.getElementById("return-rental");
+
+    if (!dropdown) return;
+
+    const selectedOption =
+        dropdown.options[dropdown.selectedIndex];
+
+    const vehicleField =
+        document.getElementById("return-vehicle");
+
+    const customerField =
+        document.getElementById("return-customer");
+
+    if (!selectedOption || !selectedOption.value) {
+
+        if (vehicleField) vehicleField.value = "";
+        if (customerField) customerField.value = "";
+
+        return;
+    }
+
+    if (vehicleField) {
+        vehicleField.value = selectedOption.dataset.vehicle || "";
+    }
+
+    if (customerField) {
+        customerField.value = selectedOption.dataset.customer || "";
+    }
+}
+
+
+// ==========================================================
+// 24. CREATE RETURN TRANSACTION
+// ==========================================================
+
+async function handleReturn(event) {
+
+    event.preventDefault();
+
+    const dropdown = document.getElementById("return-rental");
+
+    const rentalId = dropdown?.value;
+
+    const returnDate =
+        document.getElementById("return-date").value;
+
+    const description =
+        document.getElementById("return-description").value.trim();
+
+    if (!rentalId || !returnDate) {
+
+        showToast(
+            "Please select an active rental and return date.",
+            "error"
+        );
+
+        return;
+    }
+
+    try {
+
+        await apiRequest("/api/returns", {
+            method: "POST",
+            body: JSON.stringify({
+                vehicle_id: Number(
+                    document.getElementById("return-vehicle").value
+                ),
+                customer_id: Number(
+                    document.getElementById("return-customer").value
+                ),
+                related_transaction_id: Number(rentalId),
+                transaction_date: returnDate,
+                description: description
+            })
+        });
+
+        showToast("Return transaction recorded successfully.");
+
+        document.getElementById("return-form").reset();
+
+        await refreshAllData();
+
+        await loadReturnOptions();
+
+    } catch (error) {
+
+        showToast(error.message, "error");
+    }
+}
+
+
+// ==========================================================
+// 25. LOAD REPORTS
+// USES FLASK REPORT SUMMARY API
+// NO DATE-WISE BREAKDOWN
+// ==========================================================
+
+async function loadReports() {
+
+    try {
+
+        const results = await Promise.all([
+            apiRequest("/api/reports"),
+            apiRequest("/api/availability")
+        ]);
+
+        const reportSummary = results[0].reports || {};
+
+        availability = results[1].vehicles || [];
+
+        const rentals = reportSummary.total_rentals || 0;
+        const returns = reportSummary.total_returns || 0;
+        const availableCount = reportSummary.available_vehicles || 0;
+        const rentedCount = reportSummary.rented_vehicles || 0;
+
+        setText("report-rentals", rentals);
+        setText("report-returns", returns);
+        setText("report-available", availableCount);
+        setText("report-rented", rentedCount);
+
+        currentReport = {
+            generatedAt: new Date().toLocaleString(),
+            rentals: rentals,
+            returns: returns,
+            availableCount: availableCount,
+            rentedCount: rentedCount,
+            availability: availability
+        };
+
+        renderAvailability();
+
+    } catch (error) {
+
+        showToast("Unable to generate reports: " + error.message, "error");
+    }
+}
+
+
+function setText(elementId, value) {
+
+    const element = document.getElementById(elementId);
+
+    if (element) {
+        element.textContent = value;
+    }
+}
+
+
+// ==========================================================
+// 26. CSV REPORT HELPER
+// ==========================================================
+
+function csvSafeValue(value) {
+
+    const text = String(value ?? "");
+
+    // Prevent spreadsheet formula execution.
+    const safeText = /^[\s]*[=+\-@]/.test(text)
+        ? "'" + text
+        : text;
+
+    return `"${safeText.replace(/"/g, '""')}"`;
+}
+
+
+// ==========================================================
+// 27. DOWNLOAD CSV REPORT
+// INCLUDES DETAILED AVAILABILITY
+// ==========================================================
+
+function downloadReport() {
+
+    if (!currentReport.availability) {
+
+        showToast("Please wait for the report to load.", "error");
+
+        return;
+    }
+
+    const rows = [
+        ["TRANSACTION-BASED LEDGER AND BALANCE SYSTEM"],
+        ["Generated At", currentReport.generatedAt],
+        [],
+        ["SUMMARY"],
+        ["Total Rental Transactions", currentReport.rentals],
+        ["Total Return Transactions", currentReport.returns],
+        ["Available Vehicles", currentReport.availableCount],
+        ["Rented Vehicles", currentReport.rentedCount],
+        [],
+        ["VEHICLE AVAILABILITY"],
+        [
+            "Vehicle ID",
+            "Registration Number",
+            "Model",
+            "Current Status",
+            "Active Rental ID",
+            "Customer Name",
+            "Rental Date",
+            "Days Rented"
+        ]
+    ];
+
+    currentReport.availability.forEach(vehicle => {
+
+        rows.push([
+            vehicle.vehicle_id,
+            vehicle.registration_number,
+            vehicle.model,
+            vehicle.availability || "UNKNOWN",
+            vehicle.rental_transaction_id ?? "-",
+            vehicle.customer_name ?? "-",
+            vehicle.rental_date ?? "-",
+            vehicle.days_rented ?? "-"
+        ]);
+    });
+
+    const csvContent = rows.map(row =>
+        row.map(csvSafeValue).join(",")
+    ).join("\n");
+
+    const blob = new Blob(
+        ["\uFEFF" + csvContent],
+        { type: "text/csv;charset=utf-8;" }
+    );
+
     const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
+
+    const link = document.createElement("a");
 
     link.href = url;
-    link.download = 'VeloRent_Transaction_Report.csv';
+    link.download = "vehicle_ledger_report.csv";
+
+    document.body.appendChild(link);
+
     link.click();
+
+    link.remove();
 
     URL.revokeObjectURL(url);
 }
 
-/* INITIAL SETTINGS */
 
-if ($('rental-date')) {
-    $('rental-date').max = today();
-    $('rental-date').value = today();
+// ==========================================================
+// 28. PRINT REPORT
+// INCLUDES DETAILED AVAILABILITY
+// ==========================================================
+
+function printReport() {
+
+    if (!currentReport.availability) {
+
+        showToast("Please wait for the report to load.", "error");
+
+        return;
+    }
+
+    const vehicleRows = currentReport.availability.map(vehicle => `
+
+        <tr>
+            <td>${escapeHTML(vehicle.vehicle_id)}</td>
+
+            <td>${escapeHTML(vehicle.registration_number)}</td>
+
+            <td>${escapeHTML(vehicle.model)}</td>
+
+            <td>${escapeHTML(vehicle.availability || "UNKNOWN")}</td>
+
+            <td>${escapeHTML(vehicle.rental_transaction_id ?? "-")}</td>
+
+            <td>${escapeHTML(vehicle.customer_name ?? "-")}</td>
+
+            <td>${escapeHTML(
+                vehicle.rental_date
+                    ? new Date(vehicle.rental_date).toLocaleDateString()
+                    : "-"
+            )}</td>
+
+            <td>${escapeHTML(vehicle.days_rented ?? "-")}</td>
+        </tr>
+
+    `).join("");
+
+    const printWindow = window.open("", "_blank");
+
+    if (!printWindow) {
+
+        showToast(
+            "Please allow pop-ups to print the report.",
+            "error"
+        );
+
+        return;
+    }
+
+    printWindow.document.write(`
+
+        <!DOCTYPE html>
+        <html>
+
+        <head>
+
+            <title>Vehicle Ledger Report</title>
+
+            <style>
+
+                body {
+                    font-family: Arial, sans-serif;
+                    padding: 25px;
+                }
+
+                h1, h2 {
+                    text-align: center;
+                }
+
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin-top: 20px;
+                    font-size: 12px;
+                }
+
+                th, td {
+                    border: 1px solid #333;
+                    padding: 8px;
+                    text-align: left;
+                }
+
+                th {
+                    background: #eeeeee;
+                }
+
+                .summary {
+                    margin-top: 25px;
+                    line-height: 2;
+                }
+
+                @media print {
+                    body {
+                        padding: 10px;
+                    }
+                }
+
+            </style>
+
+        </head>
+
+        <body>
+
+            <h1>Transaction-Based Ledger and Balance System</h1>
+
+            <h2>Vehicle Rental and Return Report</h2>
+
+            <p>
+                Generated At: ${escapeHTML(currentReport.generatedAt)}
+            </p>
+
+            <div class="summary">
+
+                <h3>Summary</h3>
+
+                <p>
+                    Total Rental Transactions:
+                    ${currentReport.rentals}
+                </p>
+
+                <p>
+                    Total Return Transactions:
+                    ${currentReport.returns}
+                </p>
+
+                <p>
+                    Available Vehicles:
+                    ${currentReport.availableCount}
+                </p>
+
+                <p>
+                    Rented Vehicles:
+                    ${currentReport.rentedCount}
+                </p>
+
+            </div>
+
+            <h3>Detailed Vehicle Availability</h3>
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>Vehicle ID</th>
+                        <th>Registration Number</th>
+                        <th>Model</th>
+                        <th>Current Status</th>
+                        <th>Active Rental ID</th>
+                        <th>Customer Name</th>
+                        <th>Rental Date</th>
+                        <th>Days Rented</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+                    ${vehicleRows}
+                </tbody>
+
+            </table>
+
+        </body>
+
+        </html>
+
+    `);
+
+    printWindow.document.close();
+
+    printWindow.focus();
+
+    printWindow.print();
 }
 
-if ($('return-date')) {
-    $('return-date').max = today();
-    $('return-date').value = today();
-}
 
-if ($('today-date')) {
-    $('today-date').textContent = new Date().toLocaleDateString('en-IN', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric'
+// ==========================================================
+// 29. SEARCH VEHICLES
+// ==========================================================
+
+function initializeVehicleSearch() {
+
+    const search = document.getElementById("vehicle-search");
+
+    if (!search) return;
+
+    search.addEventListener("input", () => {
+        loadVehicles(search.value.trim());
     });
 }
 
-/* START APPLICATION */
 
-refreshAll();
+// ==========================================================
+// 30. SEARCH CUSTOMERS
+// ==========================================================
+
+function initializeCustomerSearch() {
+
+    const search = document.getElementById("customer-search");
+
+    if (!search) return;
+
+    search.addEventListener("input", () => {
+        loadCustomers(search.value.trim());
+    });
+}
+
+
+// ==========================================================
+// 31. SEARCH TRANSACTION LEDGER
+// ==========================================================
+
+function initializeLedgerSearch() {
+
+    const search = document.getElementById("ledger-search");
+
+    if (!search) return;
+
+    search.addEventListener("input", () => {
+
+        const value = search.value.trim().toLowerCase();
+
+        const filtered = transactions.filter(transaction => {
+
+            return [
+                transaction.transaction_id,
+                transaction.vehicle_id,
+                transaction.customer_id,
+                transaction.transaction_type,
+                transaction.transaction_date,
+                transaction.related_transaction_id,
+                transaction.description
+            ].some(field =>
+                String(field ?? "").toLowerCase().includes(value)
+            );
+        });
+
+        const table = document.getElementById("ledger-table");
+
+        if (!table) return;
+
+        if (!filtered.length) {
+
+            table.innerHTML = `
+                <tr>
+                    <td colspan="7">No matching transactions found.</td>
+                </tr>
+            `;
+
+            return;
+        }
+
+        table.innerHTML = filtered.map(transaction => `
+
+            <tr>
+                <td>${escapeHTML(transaction.transaction_id)}</td>
+                <td>${escapeHTML(transaction.vehicle_id)}</td>
+                <td>${escapeHTML(transaction.customer_id ?? "-")}</td>
+                <td>${escapeHTML(transaction.transaction_type)}</td>
+                <td>${escapeHTML(transaction.transaction_date)}</td>
+                <td>${escapeHTML(transaction.related_transaction_id ?? "-")}</td>
+                <td>${escapeHTML(transaction.description || "-")}</td>
+            </tr>
+
+        `).join("");
+    });
+}
+
+
+// ==========================================================
+// 32. REFRESH ALL DATA
+// ==========================================================
+
+async function refreshAllData() {
+
+    await Promise.all([
+        loadVehicles(),
+        loadCustomers(),
+        loadTransactions(),
+        loadAvailability(),
+        loadDashboard()
+    ]);
+
+    await Promise.all([
+        loadRentalOptions(),
+        loadReturnOptions(),
+        loadReports()
+    ]);
+}
+
+
+// ==========================================================
+// 33. INITIALIZE APPLICATION
+// ==========================================================
+
+document.addEventListener("DOMContentLoaded", async () => {
+
+    initializeNavigation();
+
+    initializeVehicleSearch();
+
+    initializeCustomerSearch();
+
+    initializeLedgerSearch();
+
+    const vehicleForm = document.getElementById("add-vehicle-form");
+
+    if (vehicleForm) {
+        vehicleForm.addEventListener("submit", handleAddVehicle);
+    }
+
+    const customerForm = document.getElementById("add-customer-form");
+
+    if (customerForm) {
+        customerForm.addEventListener("submit", handleAddCustomer);
+    }
+
+    const rentalForm = document.getElementById("rental-form");
+
+    if (rentalForm) {
+        rentalForm.addEventListener("submit", handleRental);
+    }
+
+    const returnForm = document.getElementById("return-form");
+
+    if (returnForm) {
+        returnForm.addEventListener("submit", handleReturn);
+    }
+
+    const returnDropdown = document.getElementById("return-rental");
+
+    if (returnDropdown) {
+        returnDropdown.addEventListener(
+            "change",
+            handleRentalSelection
+        );
+    }
+
+    const downloadButton = document.getElementById("download-report");
+
+    if (downloadButton) {
+        downloadButton.addEventListener("click", downloadReport);
+    }
+
+    const printButton = document.getElementById("print-report");
+
+    if (printButton) {
+        printButton.addEventListener("click", printReport);
+    }
+
+    const dateElement = document.getElementById("today-date");
+
+    if (dateElement) {
+        dateElement.textContent =
+            new Date().toLocaleDateString();
+    }
+
+    await refreshAllData();
+
+    showPage("dashboard");
+});

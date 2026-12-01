@@ -1,232 +1,231 @@
-
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
-
-/* =========================================
-   1. GLOBAL SETTINGS
-========================================= */
+/* =====================================================
+   VEHICLE RENTAL AND RETURN LEDGER SYSTEM
+   RESPONSIVE STYLESHEET
+===================================================== */
 
 :root {
-    --primary: #2864dc;
-    --primary-dark: #1d4fb5;
-    --navy: #14213a;
-    --background: #f5f7fb;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --sidebar: #17243a;
+    --sidebar-hover: #263955;
+    --background: #f4f7fb;
     --surface: #ffffff;
-    --text: #26364d;
-    --muted: #8491a4;
-    --border: #e8edf4;
-    --shadow: 0 5px 20px rgba(25, 45, 75, .05);
+    --text: #1e293b;
+    --muted: #718096;
+    --border: #e5eaf1;
 }
 
 * {
-    margin: 0;
-    padding: 0;
     box-sizing: border-box;
 }
 
 body {
-    font-family: 'DM Sans', sans-serif;
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
     background: var(--background);
     color: var(--text);
     font-size: 14px;
 }
 
-button, input, select {
-    font: inherit;
+button, input, select, textarea {
+    font-family: inherit;
 }
 
-button {
-    cursor: pointer;
-}
+/* APPLICATION LAYOUT */
 
-/* =========================================
-   2. MAIN LAYOUT
-========================================= */
-
-.app {
+.app-container {
+    display: flex;
     min-height: 100vh;
+    width: 100%;
 }
+
+/* SIDEBAR */
 
 .sidebar {
     width: 250px;
-    height: 100vh;
+    min-width: 250px;
+    min-height: 100vh;
+    background: var(--sidebar);
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 15px;
     position: fixed;
     top: 0;
     left: 0;
-    background: var(--navy);
-    color: white;
-    padding: 26px 17px;
-    display: flex;
-    flex-direction: column;
-    z-index: 10;
+    bottom: 0;
+    z-index: 1000;
+    overflow-y: auto;
 }
 
 .brand {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 0 9px 38px;
+    padding: 5px 10px 28px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
 }
 
 .brand-icon {
-    width: 42px;
-    height: 42px;
-    display: grid;
-    place-items: center;
+    width: 43px;
+    height: 43px;
     background: var(--primary);
-    border-radius: 10px;
-    font-size: 22px;
-    font-weight: 800;
-}
-
-.brand h2 {
-    font-family: 'Manrope', sans-serif;
-    font-size: 20px;
-}
-
-.brand span {
-    display: block;
-    color: #aebbd0;
-    font-size: 9px;
-    margin-top: 3px;
-    letter-spacing: 1px;
-}
-
-.menu-label {
-    color: #8494ae;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1.4px;
-    padding: 0 12px 14px;
-}
-
-.sidebar nav {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.nav-link {
+    border-radius: 12px;
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 12px;
+    justify-content: center;
+    font-size: 23px;
+}
+
+.brand h5 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.brand small {
+    color: #aebbd0;
+    font-size: 11px;
+}
+
+.sidebar-label {
+    color: #8fa0b8;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    margin: 25px 10px 12px;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.sidebar-nav .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 12px 13px;
     border-radius: 8px;
+    color: #cbd5e1;
     text-decoration: none;
-    color: #bdc9db;
     font-size: 13px;
-    transition: .2s;
+    transition: 0.2s ease;
 }
 
-.nav-link svg {
-    width: 18px;
-    height: 18px;
+.sidebar-nav .nav-link i {
+    font-size: 17px;
 }
 
-.nav-link:hover {
-    background: #ffffff12;
-    color: white;
+.sidebar-nav .nav-link:hover {
+    background: var(--sidebar-hover);
+    color: #ffffff;
 }
 
-.nav-link.active {
+.sidebar-nav .nav-link.active {
     background: var(--primary);
-    color: white;
+    color: #ffffff;
+    font-weight: 600;
 }
 
 .sidebar-bottom {
     margin-top: auto;
-    border-top: 1px solid #ffffff20;
-    padding-top: 18px;
+    padding: 20px 10px 5px;
 }
 
-.admin-profile {
+.system-status {
     display: flex;
     align-items: center;
-    gap: 11px;
-    padding: 7px;
+    gap: 9px;
+    color: #b9c5d5;
+    font-size: 11px;
 }
 
-.avatar {
-    width: 36px;
-    height: 36px;
-    display: grid;
-    place-items: center;
+.status-indicator {
+    width: 8px;
+    height: 8px;
+    background: #22c55e;
     border-radius: 50%;
-    background: #e4edff;
-    color: var(--primary);
-    font-weight: 800;
 }
 
-.admin-profile strong,
-.admin-profile span {
-    display: block;
-}
-
-.admin-profile strong {
-    font-size: 12px;
-}
-
-.admin-profile span {
-    color: #aebbd0;
-    font-size: 10px;
-    margin-top: 3px;
-}
-
-/* =========================================
-   3. MAIN CONTENT AND TOPBAR
-========================================= */
+/* MAIN CONTENT */
 
 .main-content {
-    margin-left: 250px;
+    width: calc(100% - 250px);
     min-height: 100vh;
-    padding: 0 34px;
+    margin-left: 250px;
     display: flex;
     flex-direction: column;
 }
 
 .topbar {
-    min-height: 100px;
+    min-height: 85px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 32px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 27px;
 }
 
-.breadcrumb {
+.breadcrumb-text {
     color: var(--muted);
     font-size: 11px;
-    margin-bottom: 7px;
+    margin-bottom: 5px;
 }
 
-.topbar h1 {
-    font-family: 'Manrope', sans-serif;
-    font-size: 24px;
-    color: var(--navy);
-    letter-spacing: -.6px;
+.breadcrumb-text span {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.topbar h4 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
 }
 
 .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.date-display {
     color: var(--muted);
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    padding: 9px 13px;
+    border-radius: 8px;
     font-size: 12px;
 }
 
-/* =========================================
-   4. PAGE NAVIGATION
-========================================= */
-
-.page {
-    display: none;
-    animation: fadeIn .2s ease;
+.date-display i {
+    margin-right: 6px;
+    color: var(--primary);
 }
 
-.page.active {
+/* PAGE CONTENT */
+
+.content-area {
+    flex: 1;
+    padding: 30px 32px;
+}
+
+.page-section {
+    display: none;
+    animation: fadeIn 0.25s ease;
+}
+
+.page-section.active {
     display: block;
 }
 
 @keyframes fadeIn {
     from {
         opacity: 0;
-        transform: translateY(4px);
+        transform: translateY(5px);
     }
     to {
         opacity: 1;
@@ -234,1012 +233,453 @@ button {
     }
 }
 
-/* =========================================
-   5. DASHBOARD BANNER
-========================================= */
-
-.hero-banner {
-    min-height: 190px;
-    background: linear-gradient(110deg, #14294d, #2459a9);
-    border-radius: 13px;
+.page-intro {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    overflow: hidden;
-    position: relative;
-    margin-bottom: 30px;
-    color: white;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
 }
 
-.hero-content {
-    padding: 30px 35px;
-    max-width: 55%;
-    position: relative;
-    z-index: 2;
-}
-
-.hero-tag {
-    font-size: 10px;
-    letter-spacing: 1.8px;
-    color: #c5d9ff;
+.page-intro h5 {
+    font-size: 19px;
     font-weight: 700;
+    margin-bottom: 5px;
 }
 
-.hero-content h2 {
-    font-family: 'Manrope', sans-serif;
-    font-size: 27px;
-    line-height: 1.3;
-    margin: 12px 0 8px;
-}
-
-.hero-content p {
-    color: #d4e2fa;
+.page-intro p {
+    color: var(--muted);
+    margin: 0;
     font-size: 12px;
+}
+
+/* WELCOME BANNER */
+
+.welcome-banner {
+    background: linear-gradient(115deg, #1d4ed8, #3978ed);
+    color: #ffffff;
+    border-radius: 13px;
+    padding: 28px 32px;
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+}
+
+.welcome-banner h3 {
+    font-size: 21px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.welcome-banner p {
+    color: #e0eaff;
+    margin: 0;
+    font-size: 13px;
     line-height: 1.6;
 }
 
-.hero-button {
-    border: 0;
-    background: white;
-    color: #1e50a1;
-    padding: 11px 17px;
-    border-radius: 7px;
-    font-size: 12px;
-    font-weight: 700;
-    margin-top: 17px;
+.welcome-icon {
+    font-size: 65px;
+    opacity: 0.25;
+    margin-right: 20px;
 }
 
-.hero-button:hover {
-    background: #edf3ff;
-}
-
-.hero-image {
-    width: 43%;
-    height: 190px;
-    background-image:
-        linear-gradient(90deg, #1b3d70 0%, transparent 55%),
-        url("https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=1000");
-    background-size: cover;
-    background-position: center;
-}
-
-/* =========================================
-   6. SECTION HEADINGS
-========================================= */
-
-.section-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin: 27px 0 17px;
-    gap: 12px;
-}
-
-.section-heading h2 {
-    font-family: 'Manrope', sans-serif;
-    font-size: 17px;
-    color: var(--navy);
-}
-
-.section-heading p {
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 5px;
-}
-
-/* =========================================
-   7. STATISTICS CARDS
-========================================= */
+/* STATISTICS */
 
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
+    gap: 18px;
     margin-bottom: 25px;
 }
 
 .stat-card {
-    background: white;
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 11px;
     padding: 20px;
-    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 0;
+    box-shadow: 0 2px 7px rgba(20, 40, 80, 0.025);
 }
 
-.stat-top {
+.stat-icon {
+    width: 47px;
+    height: 47px;
+    border-radius: 11px;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 8px;
-    color: #75839a;
-    font-size: 12px;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+}
+
+.stat-icon.blue {
+    background: #e8f0ff;
+    color: #2563eb;
+}
+
+.stat-icon.green {
+    background: #e6f8ed;
+    color: #16a34a;
+}
+
+.stat-icon.orange {
+    background: #fff2df;
+    color: #d97706;
+}
+
+.stat-icon.purple {
+    background: #f1eaff;
+    color: #7c3aed;
+}
+
+.stat-title {
+    margin: 0 0 6px;
+    font-size: 11px;
+    color: var(--muted);
     font-weight: 600;
 }
 
-.stat-top svg {
-    width: 19px;
-    height: 19px;
-    color: var(--primary);
+.stat-card h3 {
+    margin: 0;
+    font-size: 25px;
+    font-weight: 700;
+    color: var(--text);
 }
 
-.stat-card h2 {
-    font-family: 'Manrope', sans-serif;
-    font-size: 30px;
-    color: var(--navy);
-    margin: 14px 0 4px;
-}
-
-.stat-card p {
-    color: var(--muted);
-    font-size: 11px;
-}
-
-/* =========================================
-   8. DASHBOARD VEHICLE PHOTOS
-========================================= */
-
-.featured-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 17px;
-}
-
-.featured-card {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    overflow: hidden;
-    box-shadow: var(--shadow);
-}
-
-.featured-card img {
-    width: 100%;
-    height: 155px;
-    object-fit: cover;
-    display: block;
-}
-
-.featured-info {
-    padding: 15px;
-}
-
-.featured-info h3 {
-    font-size: 14px;
-    color: var(--navy);
-}
-
-.featured-info p {
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 5px;
-}
-
-/* =========================================
-   9. TABLES AND PANELS
-========================================= */
+/* PANELS */
 
 .panel {
-    background: white;
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 11px;
-    padding: 20px;
+    padding: 22px;
     margin-bottom: 22px;
-    box-shadow: var(--shadow);
+    box-shadow: 0 2px 7px rgba(20, 40, 80, 0.025);
 }
 
-.table-wrapper {
-    width: 100%;
-    overflow-x: auto;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    white-space: nowrap;
-}
-
-thead {
-    background: #f6f8fc;
-}
-
-th {
-    text-align: left;
-    padding: 14px 12px;
-    color: #7d8ba0;
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .5px;
-}
-
-td {
-    padding: 15px 12px;
-    border-bottom: 1px solid #edf0f5;
-    font-size: 12px;
-    color: #53627a;
-}
-
-tbody tr:last-child td {
-    border-bottom: none;
-}
-
-tbody tr:hover {
-    background: #f9fbff;
-}
-
-.empty {
-    text-align: center;
-    color: var(--muted);
-    padding: 25px;
-}
-
-/* =========================================
-   10. PAGE INTRODUCTIONS
-========================================= */
-
-.page-intro {
+.panel-heading {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    align-items: center;
     gap: 15px;
-    margin-bottom: 22px;
-}
-
-.page-intro h2 {
-    font-family: 'Manrope', sans-serif;
-    font-size: 20px;
-    color: var(--navy);
-}
-
-.page-intro p {
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 5px;
-}
-
-/* =========================================
-   11. BUTTONS
-========================================= */
-
-.primary-btn,
-.secondary-btn {
-    border: none;
-    border-radius: 7px;
-    padding: 11px 16px;
-    font-size: 12px;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    transition: .2s;
-}
-
-.primary-btn {
-    background: var(--primary);
-    color: white;
-}
-
-.primary-btn:hover {
-    background: var(--primary-dark);
-}
-
-.secondary-btn {
-    background: #edf2fa;
-    color: #455a7a;
-}
-
-.secondary-btn:hover {
-    background: #e1e9f7;
-}
-
-.close-btn {
-    border: none;
-    background: #edf1f7;
-    color: #53627a;
-    border-radius: 6px;
-    padding: 7px 11px;
-}
-
-/* =========================================
-   12. FORMS
-========================================= */
-
-.form-panel {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    padding: 23px;
-    margin-bottom: 22px;
-    box-shadow: var(--shadow);
-}
-
-.form-panel h3 {
-    font-family: 'Manrope', sans-serif;
-    color: var(--navy);
-    font-size: 16px;
     margin-bottom: 20px;
 }
 
-.hidden {
-    display: none !important;
+.panel-heading h5 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
 }
+
+.panel-heading p {
+    color: var(--muted);
+    margin: 5px 0 0;
+    font-size: 11px;
+}
+
+/* TABLES */
+
+.table-responsive {
+    width: 100%;
+}
+
+.table {
+    margin-bottom: 0;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.table thead th {
+    background: #f8fafc;
+    color: #64748b;
+    font-weight: 700;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.table tbody td {
+    padding: 14px 12px;
+    border-color: #edf0f5;
+    color: #334155;
+}
+
+.table tbody tr:hover {
+    background: #f8fbff;
+}
+
+.table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* FORMS */
 
 .form-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 15px;
+    gap: 20px;
 }
 
-.form-grid input,
-.form-grid select,
-.search-input {
-    width: 100%;
-    padding: 12px 13px;
-    border: 1px solid #e0e6ef;
-    border-radius: 7px;
-    background: #fff;
-    color: var(--text);
-    outline: none;
+.form-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.form-group label {
+    margin-bottom: 8px;
     font-size: 12px;
+    font-weight: 600;
+    color: #475569;
 }
 
-.form-grid input:focus,
-.form-grid select:focus,
-.search-input:focus {
+.form-control,
+.form-select {
+    min-height: 42px;
+    border: 1px solid #dce3ec;
+    border-radius: 7px;
+    font-size: 13px;
+    padding: 9px 12px;
+    box-shadow: none;
+}
+
+.form-control:focus,
+.form-select:focus {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px #2864dc15;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+}
+
+textarea.form-control {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.full-width {
+    grid-column: 1 / -1;
 }
 
 .form-actions {
     display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-top: 18px;
-}
-
-.search-input {
-    width: 260px;
-    margin-bottom: 18px;
-}
-
-/* =========================================
-   13. STATUS LABELS
-========================================= */
-
-.status {
-    display: inline-flex;
-    padding: 5px 9px;
-    border-radius: 20px;
-    font-size: 10px;
-    font-weight: 700;
-}
-
-.status.available {
-    color: #087e54;
-    background: #e6f6ee;
-}
-
-.status.rented {
-    color: #a56a12;
-    background: #fff3df;
-}
-
-.status.returned {
-    color: #2866b3;
-    background: #eaf2ff;
-}
-
-/* =========================================
-   14. TOAST NOTIFICATION
-========================================= */
-
-.toast {
-    position: fixed;
-    right: 24px;
-    bottom: 24px;
-    background: #14294d;
-    color: white;
-    padding: 13px 19px;
-    border-radius: 8px;
-    box-shadow: var(--shadow);
-    font-size: 12px;
-    opacity: 0;
-    transform: translateY(12px);
-    pointer-events: none;
-    transition: .2s;
-    z-index: 100;
-}
-
-.toast.show {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-/* =========================================
-   15. FOOTER
-========================================= */
-
-.footer {
-    margin-top: auto;
-    text-align: center;
-    color: #98a4b5;
-    font-size: 10px;
-    padding: 25px 0 18px;
-}
-
-/* =========================================
-   16. PREMIUM MODULE COMMON STYLING
-========================================= */
-
-#vehicles,
-#rentals,
-#returns,
-#availability {
-    padding-bottom: 20px;
-}
-
-#vehicles .page-intro,
-#rentals .page-intro,
-#returns .page-intro,
-#availability .page-intro {
-    padding: 23px 25px;
-    background: linear-gradient(115deg, #ffffff, #f2f6ff);
-    border: 1px solid #e5ebf5;
-    border-radius: 12px;
-    margin-bottom: 23px;
-}
-
-#vehicles .page-intro h2,
-#rentals .page-intro h2,
-#returns .page-intro h2,
-#availability .page-intro h2 {
-    font-size: 22px;
-    letter-spacing: -.5px;
-}
-
-#vehicles .page-intro p,
-#rentals .page-intro p,
-#returns .page-intro p,
-#availability .page-intro p {
-    font-size: 12px;
-    margin-top: 7px;
-}
-
-#vehicles .stats-grid,
-#rentals .stats-grid,
-#returns .stats-grid,
-#availability .stats-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
-    margin-bottom: 27px;
-}
-
-#vehicles .stat-card,
-#rentals .stat-card,
-#returns .stat-card,
-#availability .stat-card {
-    position: relative;
-    overflow: hidden;
-    padding: 23px;
-    border-radius: 12px;
-    transition: transform .2s ease, box-shadow .2s ease;
-}
-
-#vehicles .stat-card:hover,
-#rentals .stat-card:hover,
-#returns .stat-card:hover,
-#availability .stat-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 28px rgba(25, 45, 75, .09);
-}
-
-#vehicles .stat-card::after,
-#rentals .stat-card::after,
-#returns .stat-card::after,
-#availability .stat-card::after {
-    content: "";
-    position: absolute;
-    width: 65px;
-    height: 65px;
-    right: -20px;
-    bottom: -24px;
-    border-radius: 50%;
-    background: #2864dc0b;
-}
-
-#vehicles .stat-card h2,
-#rentals .stat-card h2,
-#returns .stat-card h2,
-#availability .stat-card h2 {
-    font-size: 34px;
-    margin-top: 18px;
-}
-
-#vehicles .section-heading,
-#rentals .section-heading,
-#returns .section-heading,
-#availability .section-heading {
-    margin-top: 30px;
-}
-
-#vehicles .section-heading h2,
-#rentals .section-heading h2,
-#returns .section-heading h2,
-#availability .section-heading h2 {
-    font-size: 18px;
-}
-
-/* =========================================
-   17. PREMIUM VEHICLES MODULE
-========================================= */
-
-#vehicles .module-label {
-    display: inline-block;
-    color: #2864dc;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    margin-bottom: 9px;
-}
-
-#vehicles .page-intro {
-    background: linear-gradient(120deg, #ffffff, #f0f5ff);
-    border: 1px solid #e2eaf8;
-    border-radius: 14px;
-    padding: 27px;
-}
-
-#vehicles .page-intro h2 {
-    font-size: 25px;
-    color: #172b4d;
-    margin-bottom: 8px;
-}
-
-#vehicles .page-intro p {
-    color: #748198;
-}
-
-#vehicles .page-intro .primary-btn {
-    min-height: 44px;
-    padding: 12px 20px;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px #2864dc25;
-}
-
-#vehicles .live-indicator {
-    font-size: 11px;
-    font-weight: 700;
-    color: #2864dc;
-    background: #eaf1ff;
-    padding: 9px 13px;
-    border-radius: 20px;
-}
-
-#vehicles .vehicle-stat {
-    position: relative;
-    overflow: hidden;
-    min-height: 150px;
-    padding: 23px;
-    border: 1px solid #e9eef6;
-    border-radius: 14px;
-    transition: .25s ease;
-}
-
-#vehicles .vehicle-stat:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 28px rgba(31, 55, 90, .09);
-}
-
-#vehicles .vehicle-stat h2 {
-    font-size: 36px;
-    color: #172b4d;
-    margin-top: 17px;
-}
-
-#vehicles .vehicle-stat p {
-    color: #8591a5;
-    font-size: 12px;
-}
-
-#vehicles .vehicle-stat-icon {
-    width: 42px;
-    height: 42px;
-    display: grid;
-    place-items: center;
-    border-radius: 11px;
-    background: #edf3ff;
-    color: #2864dc;
-}
-
-#vehicles .available-vehicle-card .vehicle-stat-icon {
-    background: #e8f8ef;
-    color: #159653;
-}
-
-#vehicles .rented-vehicle-card .vehicle-stat-icon {
-    background: #fff3e6;
-    color: #e58b27;
-}
-
-#vehicles .vehicle-registration-panel {
-    border-radius: 14px;
-    padding: 27px;
-    border: 1px solid #e5ebf5;
-    border-top: 3px solid #2864dc;
-    box-shadow: 0 8px 28px rgba(25, 45, 75, .06);
-}
-
-#vehicles .registration-heading {
-    display: flex;
     align-items: center;
-    gap: 14px;
-    margin-bottom: 25px;
+    gap: 10px;
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
 }
 
-#vehicles .registration-icon {
-    width: 47px;
-    height: 47px;
-    display: grid;
-    place-items: center;
-    color: #2864dc;
-    background: #edf3ff;
-    border-radius: 12px;
+.form-text {
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 11px;
 }
 
-#vehicles .registration-heading h3 {
-    font-size: 18px;
-    color: #172b4d;
+.hidden {
+    display: none;
+}
+
+/* BUTTONS */
+
+.btn {
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 9px 15px;
+}
+
+.btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+}
+
+.btn-light {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+}
+
+.search-box {
+    width: 230px;
+    min-height: 37px;
+    font-size: 12px;
+}
+
+/* REPORTS */
+
+.report-message {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
     margin-bottom: 0;
 }
 
-#vehicles .registration-heading p {
-    font-size: 12px;
-    color: #8994a7;
-    margin-top: 5px;
-}
+/* FOOTER */
 
-#vehicles .vehicle-input-group label {
-    display: block;
-    margin-bottom: 9px;
-    font-size: 12px;
-    font-weight: 700;
-    color: #52627b;
-}
-
-#vehicles .vehicle-input-group input {
-    width: 100%;
-    min-height: 46px;
-    border-radius: 9px;
-    background: #fafcff;
-    padding: 12px 14px;
-    border: 1px solid #dfe6f0;
-}
-
-#vehicles .vehicle-input-group input:focus {
-    border-color: #2864dc;
-    background: #fff;
-    outline: none;
-    box-shadow: 0 0 0 3px #2864dc15;
-}
-
-#vehicles .form-actions {
-    margin-top: 22px;
-}
-
-#vehicles .vehicle-table-heading {
-    margin-top: 35px;
-}
-
-#vehicles .vehicle-table-toolbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    margin: 18px 0;
-}
-
-#vehicles .vehicle-search-box {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: min(440px, 100%);
-    padding: 0 14px;
-    background: #fff;
-    border: 1px solid #e0e7f1;
-    border-radius: 9px;
-    color: #8390a5;
-}
-
-#vehicles .vehicle-search-box input {
-    width: 100%;
-    min-height: 44px;
-    border: none;
-    outline: none;
-    background: transparent;
-    font-size: 12px;
-}
-
-#vehicles .fleet-table-label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #65748b;
-    font-size: 11px;
-    font-weight: 700;
-}
-
-#vehicles .vehicle-table-panel {
-    border: 1px solid #e8edf5;
-    border-radius: 13px;
-    overflow: hidden;
-    box-shadow: 0 6px 22px rgba(25, 45, 75, .045);
-}
-
-#vehicles table {
-    min-width: 700px;
-}
-
-#vehicles thead th {
-    background: #f3f6fc;
-    color: #56647b;
-    padding: 17px 14px;
-    font-size: 11px;
-    font-weight: 800;
-    white-space: nowrap;
-}
-
-#vehicles tbody td {
-    padding: 17px 14px;
-    font-size: 12px;
-    color: #526078;
-}
-
-#vehicles tbody tr:hover {
-    background: #f5f8ff;
-}
-
-#vehicles .status {
-    padding: 6px 11px;
-    font-size: 10px;
-    letter-spacing: .2px;
-}
-
-/* =========================================
-   18. PREMIUM RENTAL AND RETURN FORMS
-========================================= */
-
-#rentals .form-panel,
-#returns .form-panel {
-    padding: 27px;
-    border-radius: 13px;
-    border-top: 3px solid var(--primary);
-    box-shadow: 0 8px 25px rgba(25, 45, 75, .055);
-}
-
-#rentals .form-panel h3,
-#returns .form-panel h3 {
-    font-size: 18px;
-    margin-bottom: 8px;
-}
-
-#rentals .form-panel > p,
-#returns .form-panel > p {
+.app-footer {
+    border-top: 1px solid var(--border);
+    padding: 16px 32px;
     color: var(--muted);
-    font-size: 12px;
-    margin-bottom: 22px;
-}
-
-#rentals .form-grid,
-#returns .form-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 19px;
-}
-
-#rentals .form-grid label,
-#returns .form-grid label {
-    display: block;
-    margin-bottom: 9px;
-    color: #53627a;
     font-size: 11px;
-    font-weight: 700;
+    background: #ffffff;
 }
 
-#rentals .form-grid input,
-#rentals .form-grid select,
-#returns .form-grid input,
-#returns .form-grid select {
-    min-height: 45px;
+/* TOAST */
+
+.toast-message {
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    z-index: 2000;
+    min-width: 250px;
+    max-width: 400px;
+    padding: 14px 18px;
+    background: #17243a;
+    color: #ffffff;
     border-radius: 8px;
-    background: #fbfcff;
-    transition: .2s;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: 0.25s ease;
 }
 
-#rentals .form-grid input:focus,
-#rentals .form-grid select:focus,
-#returns .form-grid input:focus,
-#returns .form-grid select:focus {
-    background: white;
+.toast-message.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
 }
 
-#rentals .form-actions,
-#returns .form-actions {
-    justify-content: flex-start;
-    border-top: 1px solid #edf0f5;
-    padding-top: 18px;
-}
-
-#rentals .primary-btn,
-#returns .primary-btn {
-    min-height: 42px;
-    padding: 12px 20px;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px #2864dc25;
-}
-
-#rentals .primary-btn:hover,
-#returns .primary-btn:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 7px 16px #2864dc35;
-}
-
-/* =========================================
-   19. PREMIUM TABLES AND AVAILABILITY
-========================================= */
-
-#vehicles .panel,
-#rentals .panel,
-#returns .panel,
-#availability .panel {
-    padding: 8px 17px;
-    border-radius: 12px;
-    box-shadow: 0 5px 22px rgba(25, 45, 75, .045);
-}
-
-#rentals table,
-#returns table,
-#availability table {
-    min-width: 650px;
-}
-
-#rentals th,
-#returns th,
-#availability th {
-    padding: 17px 14px;
-    background: #f5f8fd;
-}
-
-#rentals td,
-#returns td,
-#availability td {
-    padding: 17px 14px;
-    font-size: 12px;
-}
-
-#rentals tbody tr,
-#returns tbody tr,
-#availability tbody tr {
-    transition: background .18s ease;
-}
-
-#rentals tbody tr:hover,
-#returns tbody tr:hover,
-#availability tbody tr:hover {
-    background: #f4f8ff;
-}
-
-#availability .status {
-    padding: 6px 11px;
-    font-size: 10px;
-    letter-spacing: .2px;
-}
-
-/* =========================================
-   20. REPORTS PAGE
-========================================= */
-
-#reports .page-intro {
-    align-items: center;
-}
-
-#reports .page-intro .primary-btn {
-    min-height: 42px;
-    padding: 12px 18px;
-}
-
-#reports .panel {
-    border-radius: 12px;
-}
-
-/* =========================================
-   21. RESPONSIVE DESIGN
-========================================= */
+/* TABLET */
 
 @media (max-width: 1100px) {
     .stats-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    #vehicles .stats-grid,
-    #rentals .stats-grid,
-    #returns .stats-grid,
-    #availability .stats-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    .content-area {
+        padding: 25px 22px;
     }
 
-    .main-content {
-        padding: 0 23px;
+    .topbar {
+        padding: 18px 22px;
     }
 }
 
-@media (max-width: 760px) {
+/* MOBILE */
+
+@media (max-width: 768px) {
     .sidebar {
         width: 72px;
-        padding: 20px 8px;
+        min-width: 72px;
+        padding: 20px 9px;
     }
 
     .brand {
         justify-content: center;
-        padding: 0 0 30px;
+        padding: 5px 0 25px;
     }
 
     .brand > div:last-child,
-    .menu-label,
-    .admin-profile > div:last-child {
+    .sidebar-label,
+    .sidebar-nav .nav-link span,
+    .sidebar-bottom {
         display: none;
     }
 
-    .nav-link {
+    .sidebar-nav .nav-link {
         justify-content: center;
         padding: 13px 5px;
-        font-size: 0;
     }
 
-    .nav-link svg {
-        width: 20px;
-        height: 20px;
-    }
-
-    .admin-profile {
-        justify-content: center;
+    .sidebar-nav .nav-link i {
+        font-size: 20px;
     }
 
     .main-content {
+        width: calc(100% - 72px);
         margin-left: 72px;
-        padding: 0 14px;
     }
 
     .topbar {
-        min-height: 85px;
+        padding: 15px;
+        min-height: 75px;
     }
 
-    .topbar h1 {
-        font-size: 19px;
+    .topbar h4 {
+        font-size: 17px;
     }
 
-    .hero-content {
-        max-width: 100%;
-        padding: 23px;
+    .content-area {
+        padding: 18px 14px;
     }
 
-    .hero-content h2 {
-        font-size: 21px;
+    .welcome-banner {
+        padding: 22px;
     }
 
-    .hero-image {
-        display: none;
+    .welcome-banner h3 {
+        font-size: 17px;
     }
 
-    .featured-grid {
-        grid-template-columns: 1fr;
+    .welcome-icon {
+        font-size: 42px;
+        margin-right: 0;
     }
 
-    .featured-card img {
-        height: 180px;
+    .stats-grid {
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 14px 10px;
+        gap: 9px;
+    }
+
+    .stat-icon {
+        width: 37px;
+        height: 37px;
+        font-size: 17px;
+    }
+
+    .stat-card h3 {
+        font-size: 20px;
+    }
+
+    .stat-title {
+        font-size: 10px;
+    }
+
+    .panel {
+        padding: 15px;
+    }
+
+    .panel-heading {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .search-box {
+        width: 100%;
     }
 
     .form-grid {
         grid-template-columns: 1fr;
+    }
+
+    .full-width {
+        grid-column: auto;
     }
 
     .page-intro {
@@ -1247,68 +687,33 @@ tbody tr:hover {
         flex-direction: column;
     }
 
-    #vehicles .page-intro {
-        padding: 18px;
-    }
-
-    #vehicles .vehicle-table-toolbar {
-        align-items: stretch;
-        flex-direction: column;
-    }
-
-    #vehicles .vehicle-search-box {
-        width: 100%;
-    }
-
-    #vehicles .vehicle-registration-panel,
-    #rentals .form-panel,
-    #returns .form-panel {
-        padding: 18px;
-    }
-
-    #rentals .form-grid,
-    #returns .form-grid {
-        grid-template-columns: 1fr;
-    }
-
-    #vehicles .stats-grid,
-    #rentals .stats-grid,
-    #returns .stats-grid,
-    #availability .stats-grid {
-        grid-template-columns: 1fr;
-    }
-
-    #vehicles .page-intro,
-    #rentals .page-intro,
-    #returns .page-intro,
-    #availability .page-intro {
-        padding: 18px;
-    }
-
-    #reports .page-intro {
-        flex-direction: row;
-        flex-wrap: wrap;
-    }
-
-    .search-input {
-        width: 100%;
+    .app-footer {
+        padding: 14px;
+        text-align: center;
     }
 }
 
-@media (max-width: 430px) {
+/* SMALL MOBILE */
+
+@media (max-width: 420px) {
     .stats-grid {
         grid-template-columns: 1fr;
     }
 
-    .main-content {
-        padding: 0 10px;
+    .date-display {
+        display: none;
     }
 
-    .hero-content h2 {
-        font-size: 19px;
+    .welcome-icon {
+        display: none;
     }
 
-    .panel {
-        padding: 13px;
+    .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .form-actions .btn {
+        width: 100%;
     }
 }
