@@ -1,3 +1,9 @@
+-- =====================================================
+-- PROJECT: TRANSACTION-BASED LEDGER AND BALANCE SYSTEM
+-- DOMAIN: VEHICLE RENTAL AND RETURN LEDGER
+-- DATABASE: transaction_ledger_db
+-- =====================================================
+
 
 -- =====================================================
 -- 1. DATABASE CREATION
@@ -91,11 +97,12 @@ VALUES
 ('KA02GH3456', 'Honda City', 2500.00),
 ('KA04IJ7890', 'Toyota Innova', 3000.00);
 
+
 -- =====================================================
 -- DAY 3 - ADDITIONAL VEHICLE DATA
 -- =====================================================
 
-INSERT INTO VEHICLE_TABLE
+INSERT IGNORE INTO VEHICLE_TABLE
 (registration_number, model, rental_price)
 VALUES
 ('KA06KL1234', 'Mahindra XUV300', 2300.00),
@@ -104,6 +111,11 @@ VALUES
 ('KA09RS3456', 'Maruti Brezza', 2000.00),
 ('KA10TU7890', 'Toyota Urban Cruiser', 2700.00);
 
+
+-- =====================================================
+-- VERIFY VEHICLE DATA
+-- =====================================================
+
 SELECT
     vehicle_id,
     registration_number,
@@ -111,6 +123,11 @@ SELECT
     rental_price
 FROM VEHICLE_TABLE
 ORDER BY vehicle_id;
+
+
+-- =====================================================
+-- CHECK FOR DUPLICATE REGISTRATION NUMBERS
+-- =====================================================
 
 SELECT
     registration_number,
@@ -128,60 +145,111 @@ INSERT INTO CUSTOMER_TABLE
 (customer_name, phone_number)
 SELECT 'Rahul Sharma', '9876543210'
 WHERE NOT EXISTS (
-    SELECT 1 FROM CUSTOMER_TABLE
+    SELECT 1
+    FROM CUSTOMER_TABLE
     WHERE customer_name = 'Rahul Sharma'
-    AND phone_number = '9876543210'
+      AND phone_number = '9876543210'
 );
 
 INSERT INTO CUSTOMER_TABLE
 (customer_name, phone_number)
 SELECT 'Priya Patel', '9876501234'
 WHERE NOT EXISTS (
-    SELECT 1 FROM CUSTOMER_TABLE
+    SELECT 1
+    FROM CUSTOMER_TABLE
     WHERE customer_name = 'Priya Patel'
-    AND phone_number = '9876501234'
+      AND phone_number = '9876501234'
 );
 
 INSERT INTO CUSTOMER_TABLE
 (customer_name, phone_number)
 SELECT 'Amit Kumar', '9845012345'
 WHERE NOT EXISTS (
-    SELECT 1 FROM CUSTOMER_TABLE
+    SELECT 1
+    FROM CUSTOMER_TABLE
     WHERE customer_name = 'Amit Kumar'
-    AND phone_number = '9845012345'
+      AND phone_number = '9845012345'
 );
 
 INSERT INTO CUSTOMER_TABLE
 (customer_name, phone_number)
 SELECT 'Sneha Rao', '9900123456'
 WHERE NOT EXISTS (
-    SELECT 1 FROM CUSTOMER_TABLE
+    SELECT 1
+    FROM CUSTOMER_TABLE
     WHERE customer_name = 'Sneha Rao'
-    AND phone_number = '9900123456'
+      AND phone_number = '9900123456'
 );
 
 INSERT INTO CUSTOMER_TABLE
 (customer_name, phone_number)
 SELECT 'Arjun Singh', '9988776655'
 WHERE NOT EXISTS (
-    SELECT 1 FROM CUSTOMER_TABLE
+    SELECT 1
+    FROM CUSTOMER_TABLE
     WHERE customer_name = 'Arjun Singh'
-    AND phone_number = '9988776655'
+      AND phone_number = '9988776655'
 );
 
 
+-- =====================================================
+-- ADDITIONAL CUSTOMER DATA
+-- =====================================================
+
 INSERT INTO CUSTOMER_TABLE
 (customer_name, phone_number)
-VALUES
-('Kiran Desai', '9876123450'),
-('Neha Kulkarni', '9845123670'),
-('Rohan Mehta', '9900456781'),
-('Ananya Rao', '9987654321'),
-('Vikram Joshi', '9845987654');
+SELECT 'Kiran Desai', '9876123450'
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM CUSTOMER_TABLE
+    WHERE phone_number = '9876123450'
+);
+
+INSERT INTO CUSTOMER_TABLE
+(customer_name, phone_number)
+SELECT 'Neha Kulkarni', '9845123670'
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM CUSTOMER_TABLE
+    WHERE phone_number = '9845123670'
+);
+
+INSERT INTO CUSTOMER_TABLE
+(customer_name, phone_number)
+SELECT 'Rohan Mehta', '9900456781'
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM CUSTOMER_TABLE
+    WHERE phone_number = '9900456781'
+);
+
+INSERT INTO CUSTOMER_TABLE
+(customer_name, phone_number)
+SELECT 'Ananya Rao', '9987654321'
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM CUSTOMER_TABLE
+    WHERE phone_number = '9987654321'
+);
+
+INSERT INTO CUSTOMER_TABLE
+(customer_name, phone_number)
+SELECT 'Vikram Joshi', '9845987654'
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM CUSTOMER_TABLE
+    WHERE phone_number = '9845987654'
+);
 
 
+-- =====================================================
+-- VERIFY CUSTOMER DATA
+-- =====================================================
 
-SELECT *
+SELECT
+    customer_id,
+    customer_name,
+    phone_number
 FROM CUSTOMER_TABLE
 ORDER BY customer_id;
 
@@ -280,14 +348,16 @@ LIMIT 1;
 -- 10. VERIFY VEHICLE RECORDS
 -- =====================================================
 
-SELECT * FROM VEHICLE_TABLE;
+SELECT *
+FROM VEHICLE_TABLE;
 
 
 -- =====================================================
 -- 11. VERIFY CUSTOMER RECORDS
 -- =====================================================
 
-SELECT * FROM CUSTOMER_TABLE;
+SELECT *
+FROM CUSTOMER_TABLE;
 
 
 -- =====================================================
@@ -331,6 +401,107 @@ SELECT
     END AS vehicle_status
 
 FROM VEHICLE_TABLE v;
+
+
+-- =====================================================
+-- 14. DAY 3 - LEDGER INTEGRITY VALIDATION
+-- =====================================================
+
+
+-- -----------------------------------------------------
+-- 14.1 CHECK FOR INVALID VEHICLE REFERENCES
+-- -----------------------------------------------------
+
+SELECT
+    t.transaction_id,
+    t.vehicle_id
+FROM LEDGER_TRANSACTION_TABLE t
+LEFT JOIN VEHICLE_TABLE v
+    ON t.vehicle_id = v.vehicle_id
+WHERE v.vehicle_id IS NULL;
+
+
+-- -----------------------------------------------------
+-- 14.2 CHECK FOR INVALID CUSTOMER REFERENCES
+-- -----------------------------------------------------
+
+SELECT
+    t.transaction_id,
+    t.customer_id
+FROM LEDGER_TRANSACTION_TABLE t
+LEFT JOIN CUSTOMER_TABLE c
+    ON t.customer_id = c.customer_id
+WHERE t.customer_id IS NOT NULL
+  AND c.customer_id IS NULL;
+
+
+-- -----------------------------------------------------
+-- 14.3 CHECK FOR DUPLICATE RETURN REFERENCES
+-- -----------------------------------------------------
+
+SELECT
+    related_transaction_id,
+    COUNT(*) AS return_count
+FROM LEDGER_TRANSACTION_TABLE
+WHERE transaction_type = 'RETURN'
+GROUP BY related_transaction_id
+HAVING COUNT(*) > 1;
+
+
+-- -----------------------------------------------------
+-- 14.4 CHECK FOR INVALID RENTAL REFERENCES
+-- -----------------------------------------------------
+
+SELECT
+    transaction_id,
+    transaction_type,
+    related_transaction_id
+FROM LEDGER_TRANSACTION_TABLE
+WHERE transaction_type = 'RENTAL'
+  AND related_transaction_id IS NOT NULL;
+
+
+-- -----------------------------------------------------
+-- 14.5 CHECK FOR INVALID RETURN REFERENCES
+-- -----------------------------------------------------
+
+SELECT
+    transaction_id,
+    transaction_type,
+    related_transaction_id
+FROM LEDGER_TRANSACTION_TABLE
+WHERE transaction_type = 'RETURN'
+  AND related_transaction_id IS NULL;
+
+
+-- -----------------------------------------------------
+-- 14.6 VERIFY TRANSACTION-VEHICLE RELATIONSHIPS
+-- -----------------------------------------------------
+
+SELECT
+    t.transaction_id,
+    t.transaction_type,
+    v.registration_number,
+    v.model
+FROM LEDGER_TRANSACTION_TABLE t
+JOIN VEHICLE_TABLE v
+    ON t.vehicle_id = v.vehicle_id
+ORDER BY t.transaction_id;
+
+
+-- -----------------------------------------------------
+-- 14.7 VERIFY TRANSACTION-CUSTOMER RELATIONSHIPS
+-- -----------------------------------------------------
+
+SELECT
+    t.transaction_id,
+    t.transaction_type,
+    c.customer_name,
+    c.phone_number
+FROM LEDGER_TRANSACTION_TABLE t
+LEFT JOIN CUSTOMER_TABLE c
+    ON t.customer_id = c.customer_id
+ORDER BY t.transaction_id;
 
 
 -- =====================================================
